@@ -1,0 +1,605 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.IO.Pipes;
+using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+namespace DragHarness;
+
+/// <summary>
+/// Drives Ciranda end to end with a real OLE drag: the harness window is the drag source, SendInput taps the
+/// wheel keys and moves the cursor at known angles, and Ciranda's automation pipe tells us what happened.
+/// Usage: DragHarness [--ciranda path\to\Ciranda.exe] [--only scenario]
+/// </summary>
+internal static class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var harness = new Harness(args);
+        int exit = 1;
+        app.Startup += async (_, _) =>
+        {
+            exit = await harness.RunAsync();
+            app.Shutdown(exit);
+        };
+        app.Run();
+        return exit;
+    }
+}
+
+internal sealed record ScenarioResult(string Name, bool Passed, string Detail, long ElapsedMs);
+
+internal sealed class Harness
+{
+    private readonly string[] _args;
+    private readonly BlockingCollection<JsonElement> _events = new();
+    private readonly List<JsonElement> _seen = [];
+    private HarnessWindow _window = null!;
+    private string _workDir = null!;
+
+    public Harness(string[] args) => _args = args;
+
+    public async Task<int> RunAsync()
+    {
+        _workDir = Path.Combine(Path.GetTempPath(), "ciranda-harness", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        Directory.CreateDirectory(_workDir);
+        _window = new HarnessWindow();
+        _window.Show();
+        await Task.Delay(300);
+
+        // Never leave the machine with the button held down, even if something hangs.
+        using var watchdog = new Timer(_ =>
+        {
+            Native.Mouse(Native.MOUSEEVENTF_LEFTUP);
+            Console.WriteLine("FAIL: harness watchdog fired after 150 s");
+            Environment.Exit(3);
+        }, null, TimeSpan.FromSeconds(150), Timeout.InfiniteTimeSpan);
+
+        // Scenarios run on a pool thread: the UI thread must stay free for the OLE DoDragDrop modal loop.
+        return await Task.Run(RunScenariosAsync);
+    }
+
+    private async Task<int> RunScenariosAsync()
+    {
+        if (!await ConnectAsync())
+        {
+            Console.WriteLine("FAIL: could not connect to Ciranda's automation pipe.");
+            return 2;
+        }
+
+        var scenarios = new List<(string Name, Func<Task<string>> Run)>
+        {
+            ("convert-jpg-to-png", ConvertSingle),
+            ("dead-zone-cancels", DeadZoneCancels),
+            ("switch-wheels", SwitchWheels),
+            ("escape-cancels", EscapeCancels),
+            ("no-tap-no-wheel", NoTapNoWheel),
+            ("multi-file-common-targets", MultiFile),
+            ("select-far-outside-radius", FarOutside),
+        };
+        string? only = ArgValue("--only");
+        var results = new List<ScenarioResult>();
+        foreach (var (name, run) in scenarios.Where(s => only is null || s.Name == only))
+        {
+            var sw = Stopwatch.StartNew();
+            string detail;
+            bool passed;
+            try
+            {
+                detail = await run();
+                passed = true;
+            }
+            catch (Exception ex)
+            {
+                detail = ex.Message;
+                passed = false;
+                LeftUp(); // never leave the button down
+            }
+
+            results.Add(new ScenarioResult(name, passed, detail, sw.ElapsedMilliseconds));
+            Console.WriteLine($"{(passed ? "PASS" : "FAIL")}  {name,-28} {sw.ElapsedMilliseconds,5} ms  {detail}");
+            await Task.Delay(400);
+        }
+
+        int failed = results.Count(r => !r.Passed);
+        Console.WriteLine($"{results.Count - failed}/{results.Count} scenarios passed. Work dir: {_workDir}");
+        File.WriteAllText(Path.Combine(_workDir, "results.json"), JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true }));
+        _window.Dispatcher.Invoke(_window.Close);
+        if (_ciranda is { HasExited: false } && !_args.Contains("--keep"))
+        {
+            _ciranda.Kill();
+        }
+
+        return failed == 0 ? 0 : 1;
+    }
+
+    // ------------------------------------------------------------------ scenarios
+    private async Task<string> ConvertSingle()
+    {
+        string jpg = SampleJpeg("foto.jpg", 640, 480);
+        string hashBefore = Hash(jpg);
+        var wheel = await DragAndTap([jpg], Keys.Shift);
+        Expect(wheel.GetProperty("kind").GetString() == "Convert", "wheel kind should be Convert");
+        var slices = wheel.GetProperty("slices").EnumerateArray().Select(e => e.GetString()).ToList();
+        Expect(slices.FirstOrDefault() == "png", $"first slice should be png, got [{string.Join(",", slices)}]");
+        Expect(!slices.Contains("jpg"), "jpg must not be a target of a jpg");
+        await MoveToSlice(wheel, "png", 1.0);
+        var drop = await ReleaseAndWait("drop");
+        Expect(drop.GetProperty("id").GetString() == "png", "dropped slice should be png");
+        var job = await WaitFor("job-finished", 15000);
+        Expect(job.GetProperty("state").GetString() == "Succeeded", $"job state {job.GetProperty("state")}: {job.GetProperty("error")}");
+        string png = Path.Combine(_workDir, "foto.png");
+        Expect(File.Exists(png), "foto.png should exist next to foto.jpg");
+        var header = new byte[8];
+        using (var fs = File.OpenRead(png))
+        {
+            fs.ReadExactly(header);
+        }
+
+        Expect(header[1] == (byte)'P' && header[2] == (byte)'N' && header[3] == (byte)'G', "output is not a PNG");
+        Expect(Hash(jpg) == hashBefore, "the original must not change");
+        var frame = BitmapDecoder.Create(new Uri(png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+        Expect(frame.PixelWidth == 640 && frame.PixelHeight == 480, "dimensions must be preserved");
+        Expect(_window.LastDragResult == DragDropEffects.Copy, $"drag source must see Copy, saw {_window.LastDragResult}");
+        return $"foto.png created ({new FileInfo(png).Length} bytes), wheel in {wheel.GetProperty("elapsedMs")} ms";
+    }
+
+    private async Task<string> DeadZoneCancels()
+    {
+        string jpg = SampleJpeg("centro.jpg", 200, 200);
+        int before = Directory.GetFiles(_workDir).Length;
+        var wheel = await DragAndTap([jpg], Keys.Shift);
+        await MoveTo(wheel.GetProperty("centerX").GetInt32() + 3, wheel.GetProperty("centerY").GetInt32() + 2);
+        var cancel = await ReleaseAndWait("cancel");
+        Expect(cancel.GetProperty("reason").GetString() == "dead-zone", $"reason {cancel.GetProperty("reason")}");
+        await Task.Delay(500);
+        Expect(Directory.GetFiles(_workDir).Length == before, "no output may be created");
+        Expect(_window.LastDragResult == DragDropEffects.None, $"drag source must see None, saw {_window.LastDragResult}");
+        return "dropped in the centre: cancelled, nothing written";
+    }
+
+    private async Task<string> SwitchWheels()
+    {
+        string jpg = SampleJpeg("troca.jpg", 200, 200);
+        var wheel = await DragAndTap([jpg], Keys.Shift);
+        Tap(Keys.Ctrl);
+        var tools = await WaitFor("wheel-switched", 1500);
+        Expect(tools.GetProperty("kind").GetString() == "Tools", "Ctrl should switch to Tools");
+        Expect(tools.GetProperty("slices")[0].GetString() == "compress", "Tools wheel starts with compress");
+        Tap(Keys.Alt);
+        var actions = await WaitFor("wheel-switched", 1500);
+        Expect(actions.GetProperty("kind").GetString() == "Actions", "Alt should switch to Actions");
+        await MoveTo(wheel.GetProperty("centerX").GetInt32(), wheel.GetProperty("centerY").GetInt32());
+        await ReleaseAndWait("cancel");
+        return "Shift → Ctrl → Alt switched wheels";
+    }
+
+    private async Task<string> EscapeCancels()
+    {
+        string jpg = SampleJpeg("esc.jpg", 200, 200);
+        var wheel = await DragAndTap([jpg], Keys.Shift);
+        await MoveToSlice(wheel, "png", 1.0);
+        KeyPress(0x1B);
+        var cancel = await WaitFor("cancel", 1500);
+        LeftUp();
+        await Task.Delay(300);
+        Expect(!File.Exists(Path.Combine(_workDir, "esc.png")), "Esc must not convert");
+        return $"cancelled ({cancel.GetProperty("reason").GetString()})";
+    }
+
+    private async Task<string> NoTapNoWheel()
+    {
+        string jpg = SampleJpeg("semtoque.jpg", 100, 100);
+        _window.FellThrough = false;
+        StartDrag([jpg]);
+        await Task.Delay(250);
+        await MoveTo(_window.DropPoint.X, _window.DropPoint.Y);
+        LeftUp();
+        await Task.Delay(400);
+        Expect(!_seen.Skip(_mark).Any(e => e.GetProperty("event").GetString() is "probe" or "wheel-shown"), "no probe without a tap");
+        Expect(_window.FellThrough, "the drop should land on the harness window");
+        return "a plain drag is untouched";
+    }
+
+    private async Task<string> MultiFile()
+    {
+        string a = SampleJpeg("a.jpg", 120, 90);
+        string b = SamplePng("b.png", 90, 120);
+        var wheel = await DragAndTap([a, b], Keys.Shift);
+        var slices = wheel.GetProperty("slices").EnumerateArray().Select(e => e.GetString()).ToList();
+        Expect(!slices.Contains("jpg") && !slices.Contains("png"), $"common targets only, got [{string.Join(",", slices)}]");
+        Expect(slices.Contains("webp"), "webp is common");
+        await MoveToSlice(wheel, "webp", 1.0);
+        await ReleaseAndWait("drop");
+        var job = await WaitFor("job-finished", 15000);
+        Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
+        Expect(File.Exists(Path.Combine(_workDir, "a.webp")) && File.Exists(Path.Combine(_workDir, "b.webp")), "a.webp and b.webp");
+        return "2 files → webp";
+    }
+
+    private async Task<string> FarOutside()
+    {
+        string jpg = SampleJpeg("longe.jpg", 160, 120);
+        var wheel = await DragAndTap([jpg], Keys.Shift);
+        var slices = wheel.GetProperty("slices").EnumerateArray().Select(e => e.GetString()).ToList();
+        string target = slices[2]!;
+        await MoveToSlice(wheel, target, 2.4);
+        var drop = await ReleaseAndWait("drop");
+        Expect(drop.GetProperty("id").GetString() == target, $"expected {target}, got {drop.GetProperty("id")}");
+        var job = await WaitFor("job-finished", 15000);
+        Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
+        return $"selected {target} at 2.4× the outer radius";
+    }
+
+    // ------------------------------------------------------------------ drag mechanics
+    private int _mark;
+    private Process? _ciranda;
+
+    private async Task<JsonElement> DragAndTap(string[] files, Keys key)
+    {
+        StartDrag(files);
+        await Task.Delay(200);
+        Tap(key);
+        return await WaitFor("wheel-shown", 1500);
+    }
+
+    private void StartDrag(string[] files)
+    {
+        Drain();
+        _mark = _seen.Count;
+        _window.PrepareDrag(files);
+        var src = _window.SourcePoint;
+        Native.SetCursorPos(src.X, src.Y);
+        Thread.Sleep(30);
+        Native.GetCursorPos(out var actual);
+        Native.Mouse(Native.MOUSEEVENTF_LEFTDOWN);
+        Thread.Sleep(20);
+        Console.WriteLine($"  [harness] source={src.X},{src.Y} cursor={actual.X},{actual.Y} lbutton={(Native.GetAsyncKeyState(1) & 0x8000) != 0}");
+        for (int i = 1; i <= 8; i++)
+        {
+            Native.MoveAbs(src.X + (i * 6), src.Y + (i * 2));
+            Thread.Sleep(12);
+        }
+    }
+
+    private async Task MoveToSlice(JsonElement wheel, string id, double radiusFactor)
+    {
+        var slices = wheel.GetProperty("slices").EnumerateArray().Select(e => e.GetString()).ToList();
+        int index = slices.IndexOf(id);
+        Expect(index >= 0, $"slice {id} not on the wheel");
+        double angle = (-Math.PI / 2) + (index * 2 * Math.PI / slices.Count);
+        double inner = wheel.GetProperty("innerRadius").GetDouble();
+        double outer = wheel.GetProperty("outerRadius").GetDouble();
+        double r = radiusFactor <= 1 ? (inner + outer) / 2 : outer * radiusFactor;
+        int cx = wheel.GetProperty("centerX").GetInt32();
+        int cy = wheel.GetProperty("centerY").GetInt32();
+        var (area, scale) = _window.Dispatcher.Invoke(() => (SystemParameters.WorkArea, VisualTreeHelper.GetDpi(_window).DpiScaleX));
+        int x = (int)Math.Clamp(cx + (r * Math.Cos(angle)), 5, (area.Right * scale) - 5);
+        int y = (int)Math.Clamp(cy + (r * Math.Sin(angle)), 5, (area.Bottom * scale) - 5);
+        await MoveTo(x, y);
+        var selection = await WaitFor("selection", 1500, e => e.GetProperty("id").GetString() == id);
+        Expect(selection.GetProperty("index").GetInt32() == index, "selection index");
+    }
+
+    private async Task MoveTo(int x, int y)
+    {
+        Native.GetCursorPos(out var start);
+        const int steps = 12;
+        for (int i = 1; i <= steps; i++)
+        {
+            Native.MoveAbs(start.X + ((x - start.X) * i / steps), start.Y + ((y - start.Y) * i / steps));
+            await Task.Delay(12);
+        }
+
+        await Task.Delay(60);
+    }
+
+    private async Task<JsonElement> ReleaseAndWait(string eventName)
+    {
+        LeftUp();
+        return await WaitFor(eventName, 2000);
+    }
+
+    private static void LeftUp() => Native.Mouse(Native.MOUSEEVENTF_LEFTUP);
+
+    private enum Keys
+    {
+        Shift = 0xA0,
+        Ctrl = 0xA2,
+        Alt = 0xA4,
+    }
+
+    private static void Tap(Keys key) => KeyPress((int)key);
+
+    private static void KeyPress(int vk)
+    {
+        Native.Key(vk, up: false);
+        Thread.Sleep(45);
+        Native.Key(vk, up: true);
+    }
+
+    // ------------------------------------------------------------------ automation pipe
+    private async Task<bool> ConnectAsync()
+    {
+        string pipe = $"Ciranda-Automation-{WindowsIdentity.GetCurrent().User?.Value}";
+        string exe = ArgValue("--ciranda") ?? FindCiranda();
+        Console.WriteLine($"Starting {exe} --automation");
+        _ciranda = Process.Start(new ProcessStartInfo(exe) { ArgumentList = { "--automation" }, UseShellExecute = false });
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                var client = new NamedPipeClientStream(".", pipe, PipeDirection.In, PipeOptions.CurrentUserOnly);
+                await client.ConnectAsync(1000);
+                _ = Task.Run(() => ReadEvents(client));
+                await Task.Delay(1500); // let Ciranda finish starting (hooks, prewarm)
+                return true;
+            }
+            catch (Exception ex) when (ex is TimeoutException or IOException)
+            {
+                await Task.Delay(300);
+            }
+        }
+
+        return false;
+    }
+
+    private void ReadEvents(Stream stream)
+    {
+        using var reader = new StreamReader(stream);
+        while (reader.ReadLine() is { } line)
+        {
+            _events.Add(JsonDocument.Parse(line).RootElement.Clone());
+        }
+    }
+
+    private void Drain()
+    {
+        while (_events.TryTake(out var e))
+        {
+            _seen.Add(e);
+        }
+    }
+
+    private async Task<JsonElement> WaitFor(string name, int timeoutMs, Func<JsonElement, bool>? predicate = null)
+    {
+        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        while (DateTime.UtcNow < deadline)
+        {
+            while (_events.TryTake(out var e))
+            {
+                _seen.Add(e);
+                if (e.GetProperty("event").GetString() == name && (predicate is null || predicate(e)))
+                {
+                    return e;
+                }
+            }
+
+            await Task.Delay(10);
+        }
+
+        var recent = string.Join(" | ", _seen.Skip(_mark).Select(e => e.GetRawText()));
+        throw new TimeoutException($"timed out waiting for '{name}'. Events: {recent}");
+    }
+
+    // ------------------------------------------------------------------ samples
+    private string SampleJpeg(string name, int w, int h) => Sample(name, w, h, new JpegBitmapEncoder { QualityLevel = 92 });
+
+    private string SamplePng(string name, int w, int h) => Sample(name, w, h, new PngBitmapEncoder());
+
+    private string Sample(string name, int w, int h, BitmapEncoder encoder)
+    {
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(new LinearGradientBrush(Colors.Coral, Colors.SteelBlue, 30), null, new Rect(0, 0, w, h));
+            dc.DrawEllipse(Brushes.White, null, new Point(w / 2.0, h / 2.0), w / 5.0, h / 5.0);
+        }
+
+        var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(visual);
+        encoder.Frames.Add(BitmapFrame.Create(bmp));
+        string path = Path.Combine(_workDir, name);
+        using var fs = File.Create(path);
+        encoder.Save(fs);
+        return path;
+    }
+
+    private static string Hash(string path) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path)));
+
+    private static void Expect(bool condition, string message)
+    {
+        if (!condition)
+        {
+            throw new InvalidOperationException(message);
+        }
+    }
+
+    private string? ArgValue(string name)
+    {
+        int i = Array.IndexOf(_args, name);
+        return i >= 0 && i + 1 < _args.Length ? _args[i + 1] : null;
+    }
+
+    private static string FindCiranda()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            string app = Path.Combine(dir.FullName, "src", "Ciranda.App", "bin");
+            if (Directory.Exists(app))
+            {
+                return Directory.GetFiles(app, "Ciranda.exe", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).First();
+            }
+        }
+
+        throw new FileNotFoundException("Ciranda.exe not found; pass --ciranda <path>.");
+    }
+}
+
+/// <summary>Full-screen harness window: the drag source on the left and a fallback drop target everywhere else.</summary>
+internal sealed class HarnessWindow : Window
+{
+    private readonly Border _source;
+    private string[] _files = [];
+
+    public HarnessWindow()
+    {
+        Title = "Ciranda DragHarness — não mexa no mouse";
+        WindowStyle = WindowStyle.SingleBorderWindow;
+        Topmost = true;
+        AllowDrop = true;
+        Background = new SolidColorBrush(Color.FromRgb(0xF4, 0xF5, 0xF7));
+        var area = SystemParameters.WorkArea;
+        Left = area.Left;
+        Top = area.Top;
+        Width = area.Width;
+        Height = area.Height;
+        _source = new Border
+        {
+            Width = 120,
+            Height = 120,
+            Background = Brushes.SteelBlue,
+            CornerRadius = new CornerRadius(16),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(80, 0, 0, 0),
+            Child = new TextBlock { Text = "arraste-me", Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        };
+        _source.PreviewMouseMove += OnSourceMouseMove;
+        _source.PreviewMouseLeftButtonDown += (_, e) => Console.WriteLine($"  [harness] source mouse down at {e.GetPosition(_source)}");
+        Content = new Grid { Children = { _source, new TextBlock { Text = "DragHarness: testes automáticos da roda em andamento. Não use o mouse nem o teclado.", Margin = new Thickness(24), FontSize = 18, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false } } };
+        Drop += (_, _) => FellThrough = true;
+        PreviewMouseDown += (_, e) => Console.WriteLine($"  [harness] window mouse down at {e.GetPosition(this)}");
+    }
+
+    public DragDropEffects LastDragResult { get; private set; }
+
+    public bool FellThrough { get; set; }
+
+    public System.Drawing.Point SourcePoint => Dispatcher.Invoke(() => ToScreen(_source, new Point(60, 60)));
+
+    public System.Drawing.Point DropPoint => Dispatcher.Invoke(() => ToScreen(this, new Point(ActualWidth * 0.7, ActualHeight * 0.5)));
+
+    public void PrepareDrag(string[] files) => _files = files;
+
+    private static System.Drawing.Point ToScreen(Visual v, Point p)
+    {
+        var s = v.PointToScreen(p);
+        return new System.Drawing.Point((int)s.X, (int)s.Y);
+    }
+
+    private void OnSourceMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _files.Length == 0)
+        {
+            return;
+        }
+
+        var files = _files;
+        _files = [];
+        var data = new DataObject(DataFormats.FileDrop, files);
+        // Explorer-like allowed effects: the target must still answer Copy, never Move.
+        Console.WriteLine($"  [harness] DoDragDrop start ({files.Length} file(s))");
+        LastDragResult = DragDrop.DoDragDrop(_source, data, DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
+        Console.WriteLine($"  [harness] DoDragDrop returned {LastDragResult}");
+    }
+}
+
+internal static class Native
+{
+    public const uint MOUSEEVENTF_MOVE = 0x0001;
+    public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
+    public const uint MOUSEEVENTF_LEFTUP = 0x0004;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct POINT
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MOUSEINPUT
+    {
+        public int dx;
+        public int dy;
+        public uint mouseData;
+        public uint dwFlags;
+        public uint time;
+        public UIntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KEYBDINPUT
+    {
+        public ushort wVk;
+        public ushort wScan;
+        public uint dwFlags;
+        public uint time;
+        public UIntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct InputUnion
+    {
+        [FieldOffset(0)]
+        public MOUSEINPUT mi;
+
+        [FieldOffset(0)]
+        public KEYBDINPUT ki;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct INPUT
+    {
+        public int type;
+        public InputUnion U;
+    }
+
+    [DllImport("user32.dll")]
+    public static extern short GetAsyncKeyState(int vk);
+
+    [DllImport("user32.dll")]
+    public static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    public static extern bool GetCursorPos(out POINT p);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint n, INPUT[] inputs, int size);
+
+    public static void Mouse(uint flags, int dx = 0, int dy = 0)
+    {
+        uint sent = SendInput(1, [new INPUT { type = 0, U = new InputUnion { mi = new MOUSEINPUT { dx = dx, dy = dy, dwFlags = flags } } }], Marshal.SizeOf<INPUT>());
+        if (sent != 1)
+        {
+            Console.WriteLine($"  [harness] SendInput(mouse {flags:X}) failed: {Marshal.GetLastPInvokeError()} size={Marshal.SizeOf<INPUT>()}");
+        }
+    }
+
+    /// <summary>Real (hook-visible) absolute move: SetCursorPos alone does not reach low-level mouse hooks.</summary>
+    public static void MoveAbs(int x, int y)
+    {
+        int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77), vw = GetSystemMetrics(78), vh = GetSystemMetrics(79);
+        int nx = (int)Math.Round((x - vx) * 65535.0 / Math.Max(1, vw - 1));
+        int ny = (int)Math.Round((y - vy) * 65535.0 / Math.Max(1, vh - 1));
+        Mouse(MOUSEEVENTF_MOVE | 0x8000 | 0x4000, nx, ny);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
+
+    public static void Key(int vk, bool up) =>
+        SendInput(1, [new INPUT { type = 1, U = new InputUnion { ki = new KEYBDINPUT { wVk = (ushort)vk, dwFlags = up ? 2u : 0u } } }], Marshal.SizeOf<INPUT>());
+}

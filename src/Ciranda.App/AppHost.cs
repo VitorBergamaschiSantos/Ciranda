@@ -1,8 +1,14 @@
+using Ciranda.App.Infrastructure;
 using Ciranda.App.Services;
 using Ciranda.App.Tray;
+using Ciranda.App.Wheel;
 using Ciranda.Core.Engines;
+using Ciranda.Core.Jobs;
 using Ciranda.Core.Settings;
 using Ciranda.Engines;
+using Ciranda.Engines.Conversion;
+using Ciranda.Engines.Images;
+using Ciranda.Interop.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -20,19 +26,40 @@ public static class AppHost
             ContentRootPath = AppContext.BaseDirectory,
             DisableDefaults = true,
         });
-        builder.Services.AddSerilog(Log.Logger, dispose: false);
+        var services = builder.Services;
+        builder.Logging.SetMinimumLevel(LogLevel.Debug);
+        services.AddSerilog(Log.Logger, dispose: false);
 
-        builder.Services.AddSingleton(sp => new SettingsStore(SettingsStore.DefaultPath, sp.GetRequiredService<ILogger<SettingsStore>>()));
-        builder.Services.AddSingleton<SettingsService>();
-        builder.Services.AddSingleton(sp =>
+        // Settings and engines
+        services.AddSingleton(sp => new SettingsStore(SettingsStore.DefaultPath, sp.GetRequiredService<ILogger<SettingsStore>>()));
+        services.AddSingleton<SettingsService>();
+        services.AddSingleton(sp =>
         {
             var settings = sp.GetRequiredService<SettingsService>();
             return new EngineLocator(() => settings.Current.Engines, sp.GetRequiredService<ILogger<EngineLocator>>());
         });
-        builder.Services.AddSingleton<IEngineAvailability>(sp => sp.GetRequiredService<EngineLocator>());
+        services.AddSingleton<IEngineAvailability>(sp => sp.GetRequiredService<EngineLocator>());
 
-        builder.Services.AddSingleton<TrayIconService>();
-        builder.Services.AddSingleton<AppShell>();
+        // Conversion pipeline
+        services.AddSingleton<IConverter, ImageConverter>();
+        services.AddSingleton(sp =>
+        {
+            var settings = sp.GetRequiredService<SettingsService>();
+            return new ConversionExecutor(sp.GetServices<IConverter>(), sp.GetServices<IToolRunner>(), sp.GetRequiredService<IEngineAvailability>(),
+                () => settings.Current, sp.GetRequiredService<ILogger<ConversionExecutor>>());
+        });
+        services.AddSingleton(sp => new JobQueue(sp.GetRequiredService<ConversionExecutor>(),
+            sp.GetRequiredService<SettingsService>().Current.Performance.MaxParallelJobs, sp.GetRequiredService<ILogger<JobQueue>>()));
+
+        // Interaction
+        services.AddSingleton<AutomationChannel>();
+        services.AddSingleton<LowLevelInputHook>();
+        services.AddSingleton<SliceExecutor>();
+        services.AddSingleton<WheelController>();
+
+        // Shell
+        services.AddSingleton<TrayIconService>();
+        services.AddSingleton<AppShell>();
         return builder.Build();
     }
 }

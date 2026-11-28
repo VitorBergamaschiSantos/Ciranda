@@ -9,28 +9,9 @@ namespace Ciranda.App.Wheel;
 /// </summary>
 public static class SliceGeometry
 {
-    /// <summary>Angle (radians) of the centre of slice <paramref name="index"/> out of <paramref name="count"/>.</summary>
-    public static double CenterAngle(int index, int count) => -Math.PI / 2 + index * (2 * Math.PI / count);
+    public static double CenterAngle(int index, int count) => Core.Wheel.WheelMath.CenterAngle(index, count);
 
-    /// <summary>Index of the slice in the direction of <paramref name="angle"/> (radians, screen coordinates).</summary>
-    public static int IndexAtAngle(double angle, int count)
-    {
-        if (count <= 0)
-        {
-            return -1;
-        }
-
-        double step = 2 * Math.PI / count;
-        // Shift so that slice 0 spans [-step/2, step/2) around the top.
-        double a = angle + Math.PI / 2 + step / 2;
-        a %= 2 * Math.PI;
-        if (a < 0)
-        {
-            a += 2 * Math.PI;
-        }
-
-        return Math.Min(count - 1, (int)(a / step));
-    }
+    public static int IndexAtAngle(double angle, int count) => Core.Wheel.WheelMath.IndexAtAngle(angle, count);
 
     /// <summary>Creates the geometry of one slice centred on <paramref name="center"/>.</summary>
     /// <param name="gap">Linear gap between neighbouring slices (each edge is offset by gap/2).</param>

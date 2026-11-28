@@ -37,3 +37,32 @@ tools (single-file editors such as Edit or Annotate are hidden rather than disab
 ## D8 — GIF input
 GIF is a target of the video wheel but the specification lists it as an input nowhere, so a dropped `.gif`
 gets the Actions wheel. Adding it as an input is a one-line catalog change if desired.
+
+## D9 — Drop catcher covers the whole virtual screen
+The spec puts the probe on the wheel window itself (`#01000000` background). Instead, a dedicated Win32
+window (`DropCatcher`, layered with `LWA_ALPHA = 1`, `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST`)
+covers every monitor while the wheel is up, and the WPF wheel window above it is click-through
+(`WS_EX_TRANSPARENT`). Reasons: (1) selection by angle must work "even outside the outer radius", so the drop
+must land on Ciranda wherever the cursor is; (2) the drag source never sees another target, so Explorer
+cannot move/delete the original; (3) the per-pixel-alpha wheel window stays small (fast to composite). The
+catcher implements `IDropTarget` directly (OLE), returns `DROPEFFECT_COPY` (never MOVE) on a valid slice and
+`DROPEFFECT_NONE` in the dead zone (OLE then calls `DragLeave` instead of `Drop`, which we classify as a
+dead-zone cancel).
+
+## D10 — OleInitialize before RegisterDragDrop
+WPF initialises OLE lazily; `RegisterDragDrop` returns `E_OUTOFMEMORY` until `OleInitialize` has run on the
+UI thread, so the catcher calls it explicitly.
+
+## D11 — Images are read/written through .NET streams
+The native ImageMagick file API cannot open paths longer than 260 characters (found by the long-path test).
+`ImageIO` passes FileStreams to Magick.NET with an explicit format.
+
+## D12 — Automation channel for the DragHarness
+`Ciranda.exe --automation` opens a named pipe that streams JSON events (probe, wheel-shown with centre and
+radii in physical pixels, selection, drop, cancel, job-finished). It is off by default and costs nothing.
+The harness must move the cursor with `SendInput` (absolute): `SetCursorPos` does not reach low-level hooks,
+so a real mouse arms the wheel but `SetCursorPos` would not.
+
+## D13 — First wheel latency
+Measured tap → wheel visible: first show 121 ms cold (JIT + first layout), 14–25 ms afterwards. The wheel is
+now pre-rendered off-screen at startup with a representative model; the first show measured 47 ms.

@@ -72,6 +72,8 @@ public sealed class EngineLocator : IEngineAvailability
         return _cache.GetOrAdd(id, Probe);
     }
 
+    public bool IsAvailable(EngineId id) => GetStatus(id).IsAvailable;
+
     public IReadOnlyList<EngineStatus> All() => Enum.GetValues<EngineId>().Select(GetStatus).ToList();
 
     /// <summary>Clears the cache (after the user installs LibreOffice or changes a path) and re-probes in the background.</summary>

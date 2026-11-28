@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- End-to-end driver: real DoDragDrop + SendInput against a running Ciranda started with the automation flag. Moves the real mouse. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(CirandaWindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(CirandaMinOs)</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <UseWindowsForms>false</UseWindowsForms>
+  </PropertyGroup>
+</Project>

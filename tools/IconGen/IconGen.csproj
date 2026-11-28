@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\Ciranda.App\Wheel\SliceGeometry.cs" Link="SliceGeometry.cs" />
+    <ProjectReference Include="..\..\src\Ciranda.Core\Ciranda.Core.csproj" />
   </ItemGroup>
 </Project>
