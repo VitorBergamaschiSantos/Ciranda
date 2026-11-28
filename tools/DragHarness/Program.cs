@@ -88,6 +88,7 @@ internal sealed class Harness
             ("select-far-outside-radius", FarOutside),
             ("convert-video-to-mp3", VideoToMp3),
             ("ctrl-extract-zip", ExtractZip),
+            ("convert-docx-to-pdf", DocxToPdf),
         };
         string? only = ArgValue("--only");
         var results = new List<ScenarioResult>();
@@ -269,6 +270,19 @@ internal sealed class Harness
         Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
         Expect(File.Exists(Path.Combine(_workDir, "pacote", "leia-me.txt")), "pacote/leia-me.txt should exist");
         return "pacote.zip extracted to pacote\\";
+    }
+
+    private async Task<string> DocxToPdf()
+    {
+        string docx = Fixture("sample.docx", "relatorio.docx");
+        var wheel = await DragAndTap([docx], Keys.Shift);
+        await MoveToSlice(wheel, "pdf", 1.0);
+        await ReleaseAndWait("drop");
+        var job = await WaitFor("job-finished", 90000);
+        Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
+        string pdf = Path.Combine(_workDir, "relatorio.pdf");
+        Expect(File.Exists(pdf) && File.ReadAllBytes(pdf).Take(4).SequenceEqual("%PDF"u8.ToArray()), "relatorio.pdf should be a PDF");
+        return $"relatorio.docx → relatorio.pdf ({new FileInfo(pdf).Length} bytes)";
     }
 
     /// <summary>Copies a generated test fixture (tests/fixtures-out) into the work dir.</summary>

@@ -85,6 +85,14 @@ public sealed class ConversionContext
     /// <summary>Progress of this file in [0,1].</summary>
     public required Action<double?, string?> Report { get; init; }
 
+    /// <summary>Options chosen for this conversion (see <see cref="Core.Jobs.ConvertOperation.Options"/>).</summary>
+    public IReadOnlyDictionary<string, string> Options { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>Messages for the user that do not stop the job ("o layout pode mudar").</summary>
+    public List<string> Notes { get; } = [];
+
+    public string Option(string key, string fallback) => Options.TryGetValue(key, out var v) ? v : fallback;
+
     public string BaseName => FileClassifier.BaseName(InputPath);
 
     public string TargetExtension => FormatCatalog.GetFormat(ToFormat).PrimaryExtension;

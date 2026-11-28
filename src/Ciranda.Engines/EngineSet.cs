@@ -1,6 +1,7 @@
 using Ciranda.Core.Settings;
 using Ciranda.Engines.Archives;
 using Ciranda.Engines.Conversion;
+using Ciranda.Engines.Documents;
 using Ciranda.Engines.Images;
 using Ciranda.Engines.Media;
 using Ciranda.Engines.Subtitles;
@@ -15,24 +16,34 @@ public sealed class EngineSet
     {
         Locator = locator;
         Ffmpeg = new Ffmpeg(locator);
+        Documents = new DocumentServices(locator);
+        var pdf = new PdfConverter(Documents);
         Converters =
         [
             new ImageConverter(),
             new MediaConverter(Ffmpeg),
             new SubtitleConverter(),
             new ArchiveConverter(() => settings().Performance.ArchiveMaxUncompressedMegabytes * 1024 * 1024),
+            pdf,
+            new DocumentConverter(Documents, pdf),
+            new PresentationConverter(Documents),
+            new SpreadsheetConverter(Documents),
+            new EpubConverter(Documents),
         ];
         Tools =
         [
             new MediaDirectTools(Ffmpeg),
             new ArchiveExtractTool(),
             new CreatePdfTool(),
+            new PdfSplitTool(),
         ];
     }
 
     public EngineLocator Locator { get; }
 
     public Ffmpeg Ffmpeg { get; }
+
+    public DocumentServices Documents { get; }
 
     public IReadOnlyList<IConverter> Converters { get; }
 

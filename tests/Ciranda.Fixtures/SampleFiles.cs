@@ -20,7 +20,7 @@ namespace Ciranda.Fixtures;
 public static partial class SampleFiles
 {
     /// <summary>Bump when any generator changes so stale samples are regenerated.</summary>
-    public const int Version = 3;
+    public const int Version = 4;
 
     public const int Width = 320;
     public const int Height = 240;

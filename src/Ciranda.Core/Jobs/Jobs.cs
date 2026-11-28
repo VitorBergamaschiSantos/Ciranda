@@ -8,7 +8,8 @@ namespace Ciranda.Core.Jobs;
 public abstract record JobOperation;
 
 /// <summary>Convert every input to <paramref name="TargetFormatId"/>.</summary>
-public sealed record ConvertOperation(string TargetFormatId) : JobOperation;
+/// <param name="Options">Per-conversion choices, e.g. ["epub-layout"] = "fixed" | "reflow".</param>
+public sealed record ConvertOperation(string TargetFormatId, IReadOnlyDictionary<string, string>? Options = null) : JobOperation;
 
 /// <summary>Run a tool with typed options (null for tools without options).</summary>
 public sealed record ToolOperation(string ToolId, object? Options = null) : JobOperation;

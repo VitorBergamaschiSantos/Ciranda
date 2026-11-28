@@ -110,10 +110,12 @@ public sealed class ConversionExecutor : IJobExecutor
                 Route = route,
                 Output = plan,
                 Quality = settings.Quality,
+                Options = convert.Options ?? new Dictionary<string, string>(),
                 Report = (fraction, stage) => context.Report((index + (fraction ?? 0.5)) / count, stage),
             };
             _logger.LogInformation("Converting {Input} {From}→{To} via {Route}", input, item.Format.Id, convert.TargetFormatId, route.Name);
             outputs.AddRange(await converter.ConvertAsync(ctx, ct).ConfigureAwait(false));
+            notes.UnionWith(ctx.Notes);
         }
 
         return new JobResult(outputs, notes.Count > 0 ? string.Join(Environment.NewLine, notes) : null);

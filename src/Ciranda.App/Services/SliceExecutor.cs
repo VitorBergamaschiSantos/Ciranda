@@ -39,18 +39,31 @@ public sealed class SliceExecutor
         };
     }
 
-    public void Execute(WheelChoice choice)
+    public async void Execute(WheelChoice choice)
     {
         _logger.LogInformation("Executing {Kind} {Id} on {Count} item(s)", choice.Slice.Kind, choice.Slice.Id, choice.Paths.Count);
         if (choice.Slice.Kind == SliceKind.Format || choice.Slice is { Kind: SliceKind.Tool or SliceKind.MultiTool, Mode: ToolMode.Direct })
         {
+            Dictionary<string, string>? options = null;
+            if (choice.Slice.Kind == SliceKind.Format && choice.Slice.Id == "epub" && choice.Model.Category == Category.Pdf)
+            {
+                // The spec asks: reflowable text or the original pages (fixed layout)?
+                string? layout = await AskEpubLayoutAsync();
+                if (layout is null)
+                {
+                    return;
+                }
+
+                options = new Dictionary<string, string> { ["epub-layout"] = layout };
+            }
+
             string? outputDir = ResolveOutputDirectory(choice);
             if (outputDir == string.Empty)
             {
                 return; // user cancelled the folder picker
             }
 
-            JobOperation op = choice.Slice.Kind == SliceKind.Format ? new ConvertOperation(choice.Slice.Id) : new ToolOperation(choice.Slice.Id);
+            JobOperation op = choice.Slice.Kind == SliceKind.Format ? new ConvertOperation(choice.Slice.Id, options) : new ToolOperation(choice.Slice.Id);
             Enqueue(new JobRequest(choice.Paths, op, outputDir), choice);
             return;
         }
@@ -74,6 +87,26 @@ public sealed class SliceExecutor
 
     /// <summary>Raised on the UI thread when a job is queued (the HUD subscribes).</summary>
     public event Action<Job, WheelChoice>? JobEnqueued;
+
+    /// <summary>"reflow", "fixed" or null when the user cancels.</summary>
+    private static async Task<string?> AskEpubLayoutAsync()
+    {
+        var box = new Wpf.Ui.Controls.MessageBox
+        {
+            Title = Localization.UiText.Get("Epub_Title"),
+            Content = Localization.UiText.Get("Epub_Body"),
+            PrimaryButtonText = Localization.UiText.Get("Epub_Reflow"),
+            SecondaryButtonText = Localization.UiText.Get("Epub_Fixed"),
+            CloseButtonText = Localization.UiText.Get("Common_Cancel"),
+            Topmost = true,
+        };
+        return await box.ShowDialogAsync() switch
+        {
+            Wpf.Ui.Controls.MessageBoxResult.Primary => "reflow",
+            Wpf.Ui.Controls.MessageBoxResult.Secondary => "fixed",
+            _ => null,
+        };
+    }
 
     /// <summary>null = next to the original; "" = cancelled; otherwise the chosen folder.</summary>
     public string? ResolveOutputDirectory(WheelChoice choice)

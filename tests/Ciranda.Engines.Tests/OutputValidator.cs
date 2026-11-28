@@ -14,7 +14,13 @@ internal static class OutputValidator
 {
     public static async Task ValidateAsync(Category category, string from, string to, string input, string output)
     {
-        File.Exists(output).Should().BeTrue($"{output} should exist");
+        (File.Exists(output) || Directory.Exists(output)).Should().BeTrue($"{output} should exist");
+        if (category is Category.Pdf or Category.Document or Category.Presentation or Category.Spreadsheet or Category.Epub)
+        {
+            DocumentValidator.Validate(category, from, to, input, output);
+            return;
+        }
+
         new FileInfo(output).Length.Should().BeGreaterThan(0);
         switch (to)
         {

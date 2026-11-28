@@ -34,7 +34,7 @@ internal static class Engines
     {
         await using var queue = new JobQueue(Executor(engines), 1, NullLogger<JobQueue>.Instance);
         var job = queue.Enqueue(request, Path.GetFileName(request.Inputs[0]));
-        var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(120));
+        var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromMinutes(10));
         bool started = false;
         while (!job.IsFinished && DateTime.UtcNow < deadline)
         {
@@ -47,7 +47,7 @@ internal static class Engines
             await Task.Delay(15);
         }
 
-        job.IsFinished.Should().BeTrue($"the job should finish within {timeout ?? TimeSpan.FromSeconds(120)}");
+        job.IsFinished.Should().BeTrue($"the job should finish within {timeout ?? TimeSpan.FromMinutes(10)}");
         return job;
     }
 

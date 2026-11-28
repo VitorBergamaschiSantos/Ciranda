@@ -12,8 +12,8 @@ namespace Ciranda.Engines.Tests;
 /// </summary>
 public class ConversionMatrixTests
 {
-    /// <summary>Categories whose converters are implemented. Documents, PDF, presentations, spreadsheets and EPUB arrive in Marco 5.</summary>
-    private static readonly HashSet<Category> Covered = [Category.Image, Category.Video, Category.Audio, Category.Subtitle, Category.Archive];
+    /// <summary>Every category of the catalog.</summary>
+    private static readonly HashSet<Category> Covered = [.. Enum.GetValues<Category>()];
 
     public static IEnumerable<object[]> Pairs() =>
         FormatCatalog.AllConversionPairs()
@@ -31,7 +31,7 @@ public class ConversionMatrixTests
 
         using var dir = new TempDir();
         string input = dir.Combine("amostra." + Path.GetFileName(sample).Split('.', 2)[1]);
-        File.Copy(sample, input);
+        CopyItem(sample, input);
 
         var job = await Engines.ConvertAsync(input, to);
 
@@ -39,11 +39,27 @@ public class ConversionMatrixTests
         string output = job.Result!.Outputs.Should().ContainSingle().Subject;
         Path.GetDirectoryName(output).Should().Be(dir.Path, "outputs go next to the original");
         await OutputValidator.ValidateAsync(category, from, to, input, output);
-        Directory.GetFiles(dir.Path).Should().HaveCount(2, "no temporary files are left behind");
+        Directory.GetFileSystemEntries(dir.Path, "*", new EnumerationOptions { AttributesToSkip = 0 }).Should().HaveCount(2, "no temporary files are left behind");
+    }
+
+    internal static void CopyItem(string source, string target)
+    {
+        if (Directory.Exists(source))
+        {
+            Directory.CreateDirectory(target);
+            foreach (var file in Directory.GetFiles(source))
+            {
+                File.Copy(file, Path.Combine(target, Path.GetFileName(file)));
+            }
+        }
+        else
+        {
+            File.Copy(source, target);
+        }
     }
 
     [Fact]
-    public void Every_implemented_route_has_a_converter()
+    public void Every_catalog_route_has_a_converter()
     {
         var executor = Engines.Executor();
         foreach (var category in Covered)

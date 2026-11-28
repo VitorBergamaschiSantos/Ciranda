@@ -34,4 +34,8 @@
   <data name="Hud_ShowInExplorer" xml:space="preserve"><value>Show in Explorer</value></data>
   <data name="Toast_Done" xml:space="preserve"><value>Conversion finished</value></data>
   <data name="Toast_Failed" xml:space="preserve"><value>Conversion failed</value></data>
+  <data name="Epub_Title" xml:space="preserve"><value>How should the EPUB be built?</value></data>
+  <data name="Epub_Body" xml:space="preserve"><value>“Reflowable text” rebuilds paragraphs and headings and adapts to any screen. “Keep the original pages” stores each page as an image, exactly as in the PDF.</value></data>
+  <data name="Epub_Reflow" xml:space="preserve"><value>Reflowable text</value></data>
+  <data name="Epub_Fixed" xml:space="preserve"><value>Keep the original pages</value></data>
 </root>

@@ -98,3 +98,33 @@ loaded (`PdfSharpLicenseException`). The specification requires the MIT PDFsharp
 6.2.4, the last MIT release. Every other package was re-checked on 2026-11-28 (all MIT, Apache-2.0,
 BSD-2-Clause or MS-PL; WebView2 SDK under Microsoft's BSD-style license). Upgrading PDFsharp past 6.2.x
 requires a licensing decision.
+
+## D19 — PDF → PPTX text boxes are transparent
+Each slide is the rendered page plus one text box per line, positioned over the rendered text. PDFium cannot
+render a page without its text, so visible boxes would double every line wherever fonts differ by a pixel. The
+boxes carry the real text with 0 % opacity ink: the slide looks exactly like the PDF while the text remains
+selectable, searchable and editable (recolour it to show an edit).
+
+## D20 — CSV output follows the regional list separator
+CSV files are UTF-8 with BOM and use `CultureInfo.CurrentCulture.TextInfo.ListSeparator` (";" with decimal
+commas in pt-BR, "," in en-US) because that is what Excel expects when the file is double-clicked. Reading
+detects the separator (; , tab |) and the encoding (BOM, UTF-8, else Windows-1252).
+
+## D21 — CsvHelper pinned to 33.1.0
+CsvHelper 34 rewrote its public API (`CsvReaderOptions`, `CsvParse.*`). 33.1.0 is the last release of the
+long-standing API, under the same MS-PL / Apache-2.0 license.
+
+## D22 — Office automation
+Word, PowerPoint and Excel run through late-bound COM on a dedicated STA thread per job, one job at a time per
+application, with macros disabled (`AutomationSecurity = ForceDisable`), alerts off, and an OLE message filter
+that retries "busy" calls (RPC_E_CALL_REJECTED). Inputs are staged in a short ASCII work folder, so long or
+Unicode paths never reach Office. On timeout, the Office processes started for the job are killed (COM servers
+are not children of Ciranda, so the Job Object does not cover them). Excel's own XLSX output is post-processed
+to drop `pageSetup` attributes it writes as 0 (copies, DPI), which violate the schema.
+
+## D23 — LibreOffice routes are implemented but not exercised on the development machine
+The development machine has Microsoft Office and no LibreOffice, so the conversion matrix runs every Office
+pair through Word/PowerPoint/Excel. The LibreOffice adapter (`soffice --headless --convert-to` with a private
+profile per run) compiles and follows the documented CLI, but has no automated run here. Fallbacks that need
+neither Office nor LibreOffice (Pandoc + WebView2 for DOCX/ODT/RTF, ClosedXML/ExcelDataReader + WebView2 for
+spreadsheets) are covered by `DocumentTests` with Office forced "missing".

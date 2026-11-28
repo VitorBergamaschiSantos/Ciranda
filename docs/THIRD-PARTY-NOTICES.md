@@ -47,7 +47,7 @@ the date of distribution.
 | DocumentFormat.OpenXml | 3.5.1 | MIT |
 | ClosedXML | 0.105.1 | MIT |
 | ExcelDataReader | 3.9.0 | MIT |
-| CsvHelper | 34.1.0 | MS-PL / Apache-2.0 |
+| CsvHelper | 33.1.0 | MS-PL / Apache-2.0 |
 | Markdig | 1.6.0 | BSD-2-Clause |
 | SharpCompress | 0.50.12 | MIT |
 | Tesseract (charlesw) + tessdata_fast | 5.2.0 | Apache-2.0 |
