@@ -26,4 +26,13 @@
   <data name="Elevated_Body" xml:space="preserve"><value>O Windows bloqueia arrastos vindos do Explorer para apps elevados, então a roda não vai abrir. Reinicie a Ciranda sem privilégios de administrador.</value></data>
   <data name="Elevated_Restart" xml:space="preserve"><value>Reiniciar sem elevação</value></data>
   <data name="Elevated_Continue" xml:space="preserve"><value>Continuar assim</value></data>
+  <data name="Hud_Queued" xml:space="preserve"><value>Na fila…</value></data>
+  <data name="Hud_Done" xml:space="preserve"><value>Pronto</value></data>
+  <data name="Hud_Saved" xml:space="preserve"><value>Salvo: {0}</value></data>
+  <data name="Hud_SavedMany" xml:space="preserve"><value>{0} arquivos salvos</value></data>
+  <data name="Hud_Canceled" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="Hud_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Hud_ShowInExplorer" xml:space="preserve"><value>Mostrar no Explorer</value></data>
+  <data name="Toast_Done" xml:space="preserve"><value>Conversão concluída</value></data>
+  <data name="Toast_Failed" xml:space="preserve"><value>A conversão falhou</value></data>
 </root>

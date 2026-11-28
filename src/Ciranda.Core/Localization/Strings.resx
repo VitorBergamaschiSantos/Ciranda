@@ -12,6 +12,7 @@
   <data name="Disabled_Requires" xml:space="preserve"><value>Requer {0}</value></data>
   <data name="Disabled_Or" xml:space="preserve"><value> ou </value></data>
   <data name="Disabled_HeicEncoderHint" xml:space="preserve"><value>Nenhum codificador HEIC encontrado. Instale as extensões HEIF e HEVC da Microsoft Store.</value></data>
+  <data name="Disabled_NotAvailable" xml:space="preserve"><value>Ainda não disponível nesta versão da Ciranda.</value></data>
 
   <!-- Tools: wheel label (uppercase) and name (sentence case) -->
   <data name="Tool_compress_Label" xml:space="preserve"><value>COMPRIMIR</value></data>

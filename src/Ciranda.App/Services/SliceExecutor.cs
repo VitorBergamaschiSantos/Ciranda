@@ -55,7 +55,7 @@ public sealed class SliceExecutor
             return;
         }
 
-        var handler = _handlers.FirstOrDefault(h => h.CanHandle(choice));
+        var handler = _handlers.FirstOrDefault(h => h.CanHandle(choice.Slice, choice.Model.Category));
         if (handler is null)
         {
             throw new InvalidOperationException($"No handler for slice {choice.Slice.Kind}/{choice.Slice.Id}.");
@@ -98,7 +98,7 @@ public sealed class SliceExecutor
 /// <summary>Handles slices that are not plain jobs: tool windows (milestone 6) and file actions (milestone 7).</summary>
 public interface ISliceHandler
 {
-    bool CanHandle(WheelChoice choice);
+    bool CanHandle(WheelSlice slice, Category? category);
 
     void Handle(WheelChoice choice);
 }

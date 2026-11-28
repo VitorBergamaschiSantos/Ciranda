@@ -41,10 +41,30 @@ public sealed record WheelModel(
     public bool IsEmpty => Slices.Count == 0;
 }
 
+/// <summary>
+/// Extra availability check applied after engine checks: returns a reason to disable an otherwise enabled
+/// slice (e.g. a feature the running build does not implement), or null to keep it.
+/// </summary>
+public delegate string? SliceGate(Category? category, IReadOnlyList<ClassifiedItem> items, WheelSlice slice);
+
 /// <summary>Builds wheels from the <see cref="FormatCatalog"/> for a given selection.</summary>
 public static class WheelBuilder
 {
-    public static WheelModel Build(WheelKind requested, IReadOnlyList<ClassifiedItem> items, IEngineAvailability engines)
+    public static WheelModel Build(WheelKind requested, IReadOnlyList<ClassifiedItem> items, IEngineAvailability engines, SliceGate? gate = null)
+    {
+        var model = BuildUngated(requested, items, engines);
+        if (gate is null || model.IsEmpty)
+        {
+            return model;
+        }
+
+        var slices = model.Slices
+            .Select(s => s.Enabled && gate(model.Category, items, s) is { } reason ? s with { Enabled = false, DisabledReason = reason } : s)
+            .ToList();
+        return model with { Slices = slices };
+    }
+
+    private static WheelModel BuildUngated(WheelKind requested, IReadOnlyList<ClassifiedItem> items, IEngineAvailability engines)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(engines);

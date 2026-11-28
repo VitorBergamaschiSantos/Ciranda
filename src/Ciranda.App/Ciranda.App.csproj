@@ -14,9 +14,9 @@
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
   </PropertyGroup>
   <ItemGroup>
-
     <Resource Include="Assets\ciranda.ico" />
     <Resource Include="Assets\ciranda-*.png" />
+    <Resource Include="Assets\Fonts\InterVariable.ttf" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ciranda.Core\Ciranda.Core.csproj" />

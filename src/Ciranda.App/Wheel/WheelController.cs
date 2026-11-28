@@ -6,6 +6,7 @@ using Ciranda.App.Infrastructure;
 using Ciranda.App.Services;
 using Ciranda.Core.Catalog;
 using Ciranda.Core.Engines;
+using Ciranda.Core.Settings;
 using Ciranda.Core.Wheel;
 using Ciranda.Interop.Display;
 using Ciranda.Interop.Drop;
@@ -54,14 +55,17 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
     private WheelModel? _model;
     private int _selected = -1;
     private bool _rendering;
+    private int _closeGeneration;
+    private readonly SliceGate _gate;
 
     public WheelController(LowLevelInputHook hook, SettingsService settings, IEngineAvailability engines, SliceExecutor executor,
-        AutomationChannel automation, ILoggerFactory loggerFactory)
+        SliceSupport support, AutomationChannel automation, ILoggerFactory loggerFactory)
     {
         _hook = hook;
         _settings = settings;
         _engines = engines;
         _executor = executor;
+        _gate = support.Gate;
         _automation = automation;
         _loggerFactory = loggerFactory;
         _logger = loggerFactory.CreateLogger<WheelController>();
@@ -101,10 +105,26 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         _window = new WheelWindow();
         // Render a representative wheel once while invisible so the first real tap is not paying for JIT and first layout.
         var warmModel = WheelBuilder.Build(WheelKind.Convert, [FileClassifier.Classify("foto.jpg", false)], new AllEnginesAvailable());
-        _window.View.SetModel(warmModel, WheelMetrics.For(_settings.Current.Appearance.WheelSize));
-        _window.View.SetSelection(0);
+        var warmMetrics = WheelMetrics.For(_settings.Current.Appearance.WheelSize);
+        var warmTools = WheelBuilder.Build(WheelKind.Tools, [FileClassifier.Classify("clip.mp4", false)], new AllEnginesAvailable());
+        _window.View.Open(warmModel, warmMetrics, CurrentPalette(), null, animate: true);
+        _window.View.Select(0);
+        _window.View.Settle();
         _window.Prewarm(_catcher.Handle);
+        // JIT every animation path once (switch, confirm, cancel) so the first real wheel is as fast as the rest.
+        _window.View.Open(warmModel, warmMetrics, CurrentPalette(), null, animate: true);
+        _window.View.Select(1);
+        _window.View.SwitchTo(warmTools);
+        _window.View.Select(2);
+        _window.View.Settle();
+        _window.View.Confirm(() => { });
+        _window.View.Settle();
+        _window.View.Open(warmModel, warmMetrics, CurrentPalette(), null, animate: false);
+        _window.View.Cancel(() => { });
+        _window.View.Settle();
+        _window.View.Stop();
         _ = _window.SliceAt(0, 0, warmModel.Slices.Count);
+        _logger.LogInformation("WPF render tier {Tier} (2 = full hardware acceleration)", RenderCapability.Tier >> 16);
         ApplySettings();
         _settings.Changed += _ => ApplySettings();
         _hook.Event += e => _dispatcher.BeginInvoke(DispatcherPriority.Send, () => OnHookEvent(e));
@@ -199,7 +219,7 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         }
 
         _items = payload.Entries.Select(e => FileClassifier.Classify(e.Name, e.IsDirectory)).ToList();
-        var model = WheelBuilder.Build(_requested, _items, _engines);
+        var model = WheelBuilder.Build(_requested, _items, _engines, _gate);
         if (model.IsEmpty)
         {
             EndProbe("empty-wheel");
@@ -295,10 +315,12 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         _selected = -1;
         _phase = Phase.Open;
         _hook.WheelOpen = true;
+        _closeGeneration++;
         var metrics = WheelMetrics.For(_settings.Current.Appearance.WheelSize);
         _window!.Place(_tapPoint, metrics, clickThrough: true);
-        _window.View.Accent = AccentColor();
-        _window.View.SetModel(model, metrics);
+        var palette = CurrentPalette();
+        var backdrop = palette.Style == WheelStyle.Glass ? BackdropCapture.Capture(_window.BoundsPx) : null;
+        _window.View.Open(model, metrics, palette, backdrop, AnimationsEnabled());
         _window.Show();
         StartRendering();
         long elapsed = _tapClock.ElapsedMilliseconds;
@@ -325,7 +347,7 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
             return;
         }
 
-        var model = WheelBuilder.Build(kind, _items, _engines);
+        var model = WheelBuilder.Build(kind, _items, _engines, _gate);
         if (model.IsEmpty || model.Kind == _model.Kind)
         {
             return;
@@ -333,7 +355,7 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
 
         _model = model;
         _selected = -1;
-        _window!.View.SetModel(model, _window.Metrics);
+        _window!.View.SwitchTo(model);
         _automation.Publish("wheel-switched", new { Kind = model.Kind.ToString(), Slices = model.Slices.Select(s => s.Id).ToArray() });
     }
 
@@ -343,7 +365,6 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         StopRendering();
         _phase = Phase.Idle;
         _hook.WheelOpen = false;
-        _window?.Hide();
         _catcher?.Hide();
         _model = null;
         if (!confirmed)
@@ -351,8 +372,109 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
             _automation.Publish("cancel", new { Reason = reason });
         }
 
+        if (_window is { } window)
+        {
+            // The window stays up while the exit animation plays; a wheel opened meanwhile bumps the generation.
+            int generation = ++_closeGeneration;
+            void Hide()
+            {
+                if (generation == _closeGeneration && _phase != Phase.Open)
+                {
+                    window.Hide();
+                    var s = window.View.Stats.Session();
+                    _logger.LogInformation("Wheel frames: {Frames} at {Fps:F0} fps avg (avg {Avg:F1} ms, p95 {P95:F1} ms, max {Max:F1} ms, handler {Handler:F2} ms)",
+                        s.Frames, s.AverageFps, s.AverageMs, s.P95Ms, s.MaxMs, s.AverageHandlerMs);
+                    _automation.Publish("frames", new { s.Frames, s.AverageFps, s.AverageMs, s.P95Ms, s.MaxMs, s.AverageHandlerMs });
+                }
+            }
+
+            if (confirmed)
+            {
+                window.View.Confirm(Hide);
+            }
+            else
+            {
+                window.View.Cancel(Hide);
+            }
+        }
+
         _logger.LogDebug("Wheel closed ({Reason})", reason);
     }
+
+    /// <summary>
+    /// <c>--perf-test</c>: shows the real wheel at the cursor for each style × theme, changes the selection
+    /// every 90 ms, switches wheels and confirms, and returns the frame statistics (docs/perf.md).
+    /// </summary>
+    public async Task<IReadOnlyList<(string Variant, SessionSummary Summary)>> RunPerfTestAsync()
+    {
+        var results = new List<(string, SessionSummary)>();
+        var convert = WheelBuilder.Build(WheelKind.Convert, [FileClassifier.Classify("foto.jpg", false)], new AllEnginesAvailable());
+        var tools = WheelBuilder.Build(WheelKind.Tools, [FileClassifier.Classify("clip.mp4", false)], new AllEnginesAvailable());
+        var metrics = WheelMetrics.For(_settings.Current.Appearance.WheelSize);
+        var position = ScreenInfo.CursorPosition();
+        foreach (var style in Enum.GetValues<WheelStyle>())
+        {
+            foreach (bool dark in new[] { false, true })
+            {
+                var window = _window!;
+                window.Place(position, metrics, clickThrough: true);
+                var palette = WheelPalette.For(style, dark, AccentColor());
+                var backdrop = style == WheelStyle.Glass ? BackdropCapture.Capture(window.BoundsPx) : null;
+                window.View.Open(convert, metrics, palette, backdrop, animate: true);
+                window.Show();
+                await Task.Delay(350);
+                window.View.Stats.ResetSession();
+                for (int i = 0; i < 24; i++)
+                {
+                    window.View.Select(i % convert.Slices.Count);
+                    await Task.Delay(90);
+                }
+
+                window.View.SwitchTo(tools);
+                for (int i = 0; i < 18; i++)
+                {
+                    window.View.Select((i * 2) % tools.Slices.Count);
+                    await Task.Delay(90);
+                }
+
+                var closed = new TaskCompletionSource();
+                window.View.Confirm(() => closed.TrySetResult());
+                await closed.Task.WaitAsync(TimeSpan.FromSeconds(3));
+                window.Hide();
+                var summary = window.View.Stats.Session();
+                string variant = $"{style}/{(dark ? "dark" : "light")}";
+                _logger.LogInformation("Perf {Variant}: {Frames} frames, {Fps:F1} fps avg, avg {Avg:F2} ms, p95 {P95:F2} ms, max {Max:F2} ms, handler {Handler:F3} ms",
+                    variant, summary.Frames, summary.AverageFps, summary.AverageMs, summary.P95Ms, summary.MaxMs, summary.AverageHandlerMs);
+                results.Add((variant, summary));
+                await Task.Delay(200);
+            }
+        }
+
+        return results;
+    }
+
+    /// <summary>Ctrl+Shift+F12: frame-time overlay on the wheel.</summary>
+    public void ToggleFrameStats()
+    {
+        if (_window is not null)
+        {
+            _window.View.ShowStats = !_window.View.ShowStats;
+            _logger.LogInformation("Frame-time overlay {State}", _window.View.ShowStats ? "on" : "off");
+        }
+    }
+
+    private WheelPalette CurrentPalette()
+    {
+        var appearance = _settings.Current.Appearance;
+        return WheelPalette.For(appearance.WheelStyle, WheelPalette.IsDark(_settings.Current.General.Theme), AccentColor());
+    }
+
+    private bool AnimationsEnabled() => _settings.Current.Appearance.Animations switch
+    {
+        AnimationPreference.Full => true,
+        AnimationPreference.Reduced => false,
+        _ => ScreenInfo.AnimationsEnabled(),
+    };
 
     private void StartRendering()
     {
@@ -385,7 +507,7 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         if (index != _selected)
         {
             _selected = index;
-            _window.View.SetSelection(index);
+            _window.View.Select(index);
             _automation.Publish("selection", new { Index = index, Id = index >= 0 ? _model.Slices[index].Id : null });
         }
     }

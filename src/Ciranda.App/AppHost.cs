@@ -55,9 +55,15 @@ public static class AppHost
         services.AddSingleton<AutomationChannel>();
         services.AddSingleton<LowLevelInputHook>();
         services.AddSingleton<SliceExecutor>();
+        services.AddSingleton<SliceSupport>();
         services.AddSingleton<WheelController>();
 
+        // Feedback
+        services.AddSingleton<Hud.ToastService>();
+        services.AddSingleton<Hud.HudService>();
+
         // Shell
+        services.AddSingleton<GlobalHotkeys>();
         services.AddSingleton<TrayIconService>();
         services.AddSingleton<AppShell>();
         return builder.Build();

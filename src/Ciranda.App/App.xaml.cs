@@ -27,6 +27,15 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        int preview = Array.IndexOf(_args, "--render-preview");
+        if (preview >= 0)
+        {
+            Wpf.Ui.Appearance.ApplicationThemeManager.Apply(Wpf.Ui.Appearance.ApplicationTheme.Light);
+            Wheel.WheelPreview.RenderAll(preview + 1 < _args.Length ? _args[preview + 1] : Path.Combine(AppPaths.LocalData, "preview"));
+            Shutdown(0);
+            return;
+        }
+
         try
         {
             _host = AppHost.Build();

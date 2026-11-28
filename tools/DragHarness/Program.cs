@@ -150,6 +150,7 @@ internal sealed class Harness
         Expect(Hash(jpg) == hashBefore, "the original must not change");
         var frame = BitmapDecoder.Create(new Uri(png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
         Expect(frame.PixelWidth == 640 && frame.PixelHeight == 480, "dimensions must be preserved");
+        Expect(_window.DragFinished.Wait(3000), "DoDragDrop should return");
         Expect(_window.LastDragResult == DragDropEffects.Copy, $"drag source must see Copy, saw {_window.LastDragResult}");
         return $"foto.png created ({new FileInfo(png).Length} bytes), wheel in {wheel.GetProperty("elapsedMs")} ms";
     }
@@ -164,6 +165,7 @@ internal sealed class Harness
         Expect(cancel.GetProperty("reason").GetString() == "dead-zone", $"reason {cancel.GetProperty("reason")}");
         await Task.Delay(500);
         Expect(Directory.GetFiles(_workDir).Length == before, "no output may be created");
+        Expect(_window.DragFinished.Wait(3000), "DoDragDrop should return");
         Expect(_window.LastDragResult == DragDropEffects.None, $"drag source must see None, saw {_window.LastDragResult}");
         return "dropped in the centre: cancelled, nothing written";
     }
@@ -485,13 +487,21 @@ internal sealed class HarnessWindow : Window
 
     public DragDropEffects LastDragResult { get; private set; }
 
+    /// <summary>Set when DoDragDrop returns (the drop result is only final then).</summary>
+    public ManualResetEventSlim DragFinished { get; } = new(true);
+
     public bool FellThrough { get; set; }
 
     public System.Drawing.Point SourcePoint => Dispatcher.Invoke(() => ToScreen(_source, new Point(60, 60)));
 
     public System.Drawing.Point DropPoint => Dispatcher.Invoke(() => ToScreen(this, new Point(ActualWidth * 0.7, ActualHeight * 0.5)));
 
-    public void PrepareDrag(string[] files) => _files = files;
+    public void PrepareDrag(string[] files)
+    {
+        DragFinished.Reset();
+        LastDragResult = DragDropEffects.None;
+        _files = files;
+    }
 
     private static System.Drawing.Point ToScreen(Visual v, Point p)
     {
@@ -513,6 +523,7 @@ internal sealed class HarnessWindow : Window
         Console.WriteLine($"  [harness] DoDragDrop start ({files.Length} file(s))");
         LastDragResult = DragDrop.DoDragDrop(_source, data, DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
         Console.WriteLine($"  [harness] DoDragDrop returned {LastDragResult}");
+        DragFinished.Set();
     }
 }
 

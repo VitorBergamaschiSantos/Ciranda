@@ -53,6 +53,8 @@ the date of distribution.
 | Tesseract (charlesw) + tessdata_fast | 5.2.0 | Apache-2.0 |
 | System.Text.Encoding.CodePages | 10.0.15 | MIT |
 
+Fonts: Inter 4.1 (rsms/inter, `InterVariable.ttf`, embedded as the fallback for Segoe UI Variable on Windows 10) — SIL Open Font License 1.1.
+
 Test-only: xUnit (Apache-2.0), FluentAssertions 7.2.2 (Apache-2.0 — 8.x is commercially licensed and is
 intentionally not used), Xunit.SkippableFact (MS-PL), Microsoft.NET.Test.Sdk (MIT).
 

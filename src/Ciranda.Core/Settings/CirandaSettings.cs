@@ -54,6 +54,8 @@ public sealed class GeneralSettings
 
     /// <summary>Warn when running elevated (UIPI blocks drags from Explorer).</summary>
     public bool WarnWhenElevated { get; set; } = true;
+
+    public NotificationMode Notifications { get; set; } = NotificationMode.LongTasksAndErrors;
 }
 
 public sealed class HotkeySettings
@@ -81,6 +83,25 @@ public enum WheelSize
     Large,
 }
 
+/// <summary>Visual style of the wheel.</summary>
+public enum WheelStyle
+{
+    /// <summary>Soft, light "neumorphic" relief.</summary>
+    Neumorphic,
+
+    /// <summary>Translucent frosted glass with specular highlights (Frutiger Aero / modern mobile look).</summary>
+    Glass,
+}
+
+public enum NotificationMode
+{
+    Always,
+
+    /// <summary>Only for jobs that took longer than a few seconds, and for failures.</summary>
+    LongTasksAndErrors,
+    Never,
+}
+
 public enum AnimationPreference
 {
     /// <summary>Follow Windows "Show animations".</summary>
@@ -95,6 +116,8 @@ public sealed class AppearanceSettings
     public string? AccentColor { get; set; }
 
     public WheelSize WheelSize { get; set; } = WheelSize.Medium;
+
+    public WheelStyle WheelStyle { get; set; } = WheelStyle.Neumorphic;
 
     public AnimationPreference Animations { get; set; } = AnimationPreference.System;
 }

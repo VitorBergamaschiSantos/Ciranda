@@ -1,8 +1,6 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
-using Ciranda.Core.Wheel;
 using Ciranda.Interop.Display;
 
 namespace Ciranda.App.Wheel;
@@ -49,6 +47,9 @@ public sealed class WheelWindow : Window
     /// <summary>Physical pixels per DIP on the monitor that shows the wheel.</summary>
     public double PixelScale { get; private set; } = 1;
 
+    /// <summary>The window rectangle in physical pixels (what the glass style captures behind the wheel).</summary>
+    public PixelRect BoundsPx => new(_desiredTopLeft.X, _desiredTopLeft.Y, _desiredTopLeft.X + _desiredSize.W, _desiredTopLeft.Y + _desiredSize.H);
+
     public WheelMetrics Metrics { get; private set; } = WheelMetrics.For(Core.Settings.WheelSize.Medium);
 
     /// <summary>Creates the HWND and renders once while invisible, so the first real show is fast.</summary>
@@ -61,8 +62,10 @@ public sealed class WheelWindow : Window
         Opacity = 0;
         Show();
         UpdateLayout();
+        Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Render);
         Hide();
         Opacity = 1;
+        _view.Stop();
     }
 
     /// <summary>Positions the window so the wheel centre is at <paramref name="cursorPx"/> (clamped to the monitor's work area).</summary>
@@ -98,91 +101,6 @@ public sealed class WheelWindow : Window
     }
 
     /// <summary>Slice index for a screen point (physical px): by angle, −1 inside the dead zone.</summary>
-    public int SliceAt(int x, int y, int sliceCount)
-    {
-        return Core.Wheel.WheelMath.IndexAt(x - CenterPx.X, y - CenterPx.Y, sliceCount, Metrics.DeadZoneRadius * PixelScale);
-    }
-}
-
-/// <summary>Simple wheel renderer (milestone 2): grey slices, labels, centre text and selection highlight.</summary>
-public sealed class WheelView : FrameworkElement
-{
-    private static readonly Typeface LabelFace = new(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.ExtraBold, FontStretches.Normal);
-    private WheelModel? _model;
-    private WheelMetrics _metrics = WheelMetrics.For(Core.Settings.WheelSize.Medium);
-    private int _selected = -1;
-
-    public Color Accent { get; set; } = Color.FromRgb(0x00, 0x67, 0xC0);
-
-    public WheelModel? Model => _model;
-
-    public int Selected => _selected;
-
-    public void SetModel(WheelModel model, WheelMetrics metrics)
-    {
-        _model = model;
-        _metrics = metrics;
-        _selected = -1;
-        Width = metrics.WindowWidth;
-        Height = metrics.WindowHeight;
-        InvalidateVisual();
-    }
-
-    public void SetSelection(int index)
-    {
-        if (index != _selected)
-        {
-            _selected = index;
-            InvalidateVisual();
-        }
-    }
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        if (_model is null)
-        {
-            return;
-        }
-
-        var m = _metrics;
-        var c = m.Center;
-        double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0xE9, 0xEA, 0xEB)), null, c, m.DiskRadius, m.DiskRadius);
-        int n = _model.Slices.Count;
-        for (int i = 0; i < n; i++)
-        {
-            var slice = _model.Slices[i];
-            var geometry = SliceGeometry.Create(c, m.SliceInnerRadius, m.SliceOuterRadius, i, n, m.Gap, m.CornerRadius);
-            var fill = i == _selected && slice.Enabled ? new SolidColorBrush(Accent) : new SolidColorBrush(Color.FromRgb(0xD3, 0xD5, 0xD8));
-            dc.PushOpacity(slice.Enabled ? 1 : 0.35);
-            dc.DrawGeometry(fill, null, geometry);
-            var text = new FormattedText(slice.Label, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, LabelFace,
-                (n > 8 ? 11 : 13) * m.Scale, i == _selected ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x11)), dpi)
-            {
-                MaxTextWidth = (m.SliceOuterRadius - m.SliceInnerRadius) * 1.1,
-                TextAlignment = TextAlignment.Center,
-            };
-            var p = SliceGeometry.LabelPoint(c, m.SliceInnerRadius, m.SliceOuterRadius, i, n);
-            dc.DrawText(text, new Point(p.X - (text.MaxTextWidth / 2), p.Y - (text.Height / 2)));
-            dc.Pop();
-        }
-
-        dc.DrawEllipse(Brushes.White, null, c, m.CenterRadius, m.CenterRadius);
-        string center = _selected >= 0 ? _model.Slices[_selected].Label : _model.CenterText;
-        var centerText = new FormattedText(center, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, LabelFace,
-            11 * m.Scale, Brushes.Black, dpi)
-        {
-            MaxTextWidth = m.CenterRadius * 1.8,
-            MaxLineCount = 2,
-            Trimming = TextTrimming.CharacterEllipsis,
-            TextAlignment = TextAlignment.Center,
-        };
-        dc.DrawText(centerText, new Point(c.X - (centerText.MaxTextWidth / 2), c.Y - (centerText.Height / 2)));
-        if (_selected >= 0)
-        {
-            var caption = new FormattedText(_model.Slices[_selected].Caption, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe UI"), 12 * m.Scale, new SolidColorBrush(Color.FromRgb(0x6B, 0x6B, 0x6B)), dpi);
-            dc.DrawText(caption, new Point(c.X - (caption.Width / 2), c.Y + m.DiskRadius + (10 * m.Scale)));
-        }
-    }
+    public int SliceAt(int x, int y, int sliceCount) =>
+        Core.Wheel.WheelMath.IndexAt(x - CenterPx.X, y - CenterPx.Y, sliceCount, Metrics.DeadZoneRadius * PixelScale);
 }

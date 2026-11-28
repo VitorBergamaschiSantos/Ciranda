@@ -22,10 +22,14 @@ public sealed class AppShell
     private readonly AutomationChannel _automation;
     private readonly SettingsService _settings;
     private readonly JobQueue _jobs;
+    private readonly Hud.HudService _hud;
+    private readonly Hud.ToastService _toasts;
+    private readonly Ciranda.Interop.Input.GlobalHotkeys _hotkeys;
     private readonly ILogger<AppShell> _logger;
 
     public AppShell(TrayIconService tray, EngineLocator engines, WheelController wheel, AutomationChannel automation,
-        SettingsService settings, JobQueue jobs, ILogger<AppShell> logger)
+        SettingsService settings, JobQueue jobs, Hud.HudService hud, Hud.ToastService toasts,
+        Ciranda.Interop.Input.GlobalHotkeys hotkeys, ILogger<AppShell> logger)
     {
         _tray = tray;
         _engines = engines;
@@ -33,6 +37,9 @@ public sealed class AppShell
         _automation = automation;
         _settings = settings;
         _jobs = jobs;
+        _hud = hud;
+        _toasts = toasts;
+        _hotkeys = hotkeys;
         _logger = logger;
     }
 
@@ -45,6 +52,24 @@ public sealed class AppShell
 
         ApplicationThemeManager.ApplySystemTheme();
         _wheel.Start();
+        _hud.Start();
+        _toasts.Register();
+        if (_hotkeys.Register("Ctrl+Shift+F12", _wheel.ToggleFrameStats) < 0)
+        {
+            _logger.LogWarning("Ctrl+Shift+F12 is taken by another app; the frame-time overlay can still be enabled with --frame-stats");
+        }
+
+        if (args.Contains("--frame-stats"))
+        {
+            _wheel.ToggleFrameStats();
+        }
+
+        int perf = Array.IndexOf(args, "--perf-test");
+        if (perf >= 0)
+        {
+            string output = perf + 1 < args.Length ? args[perf + 1] : Path.Combine(AppPaths.LocalData, "perf.json");
+            _ = RunPerfTestAsync(output);
+        }
         _tray.ExitRequested += Exit;
         _tray.Show();
         _ = _engines.WarmUpAsync();
@@ -62,6 +87,25 @@ public sealed class AppShell
         {
             _automation.Enable();
         }
+    }
+
+    private async Task RunPerfTestAsync(string output)
+    {
+        await Task.Delay(1500); // let startup settle
+        var results = await _wheel.RunPerfTestAsync();
+        var lines = results.Select(r => System.Text.Json.JsonSerializer.Serialize(new
+        {
+            r.Variant,
+            r.Summary.Frames,
+            Fps = Math.Round(r.Summary.AverageFps, 1),
+            AvgMs = Math.Round(r.Summary.AverageMs, 2),
+            P95Ms = Math.Round(r.Summary.P95Ms, 2),
+            MaxMs = Math.Round(r.Summary.MaxMs, 2),
+            HandlerMs = Math.Round(r.Summary.AverageHandlerMs, 3),
+            RenderTier = System.Windows.Media.RenderCapability.Tier >> 16,
+        }));
+        File.WriteAllLines(output, lines);
+        Exit();
     }
 
     /// <summary>UIPI blocks drags from a normal Explorer into an elevated process: offer to restart unelevated.</summary>

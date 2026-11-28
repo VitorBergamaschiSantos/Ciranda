@@ -66,3 +66,28 @@ so a real mouse arms the wheel but `SetCursorPos` would not.
 ## D13 — First wheel latency
 Measured tap → wheel visible: first show 121 ms cold (JIT + first layout), 14–25 ms afterwards. The wheel is
 now pre-rendered off-screen at startup with a representative model; the first show measured 47 ms.
+
+## D14 — Two wheel styles: Neumórfico and Vidro
+Besides the specified neumorphic style, the user asked (2026-11-28) for a glass style inspired by Frutiger
+Aero / recent mobile UIs. `AppearanceSettings.WheelStyle` selects it. The frosted look is real: the screen area
+behind the wheel is captured with GDI right before the wheel is shown, downsampled 4×, blurred and
+saturated, then clipped to the disk with a tint, a top gloss and specular rims. This avoids undocumented DWM
+blur APIs, works on Windows 10, and is exact because the wheel never moves while open. No Apple assets or
+names are used.
+
+## D15 — Disabled-slice explanation in drag mode
+Tooltips cannot appear while dragging (the wheel window is click-through and there is no hover). When the
+cursor points at a disabled slice, the caption under the wheel shows the reason in a warning colour
+("Requer Microsoft PowerPoint ou LibreOffice") and the pill shows the slice name. Slices whose
+implementation is missing in the running build are disabled through `SliceGate` with
+"Ainda não disponível nesta versão" instead of failing after the drop.
+
+## D16 — Notifications
+Every finished job updates the HUD. Windows toasts are sent according to `General.Notifications`:
+`LongTasksAndErrors` (default: jobs over 5 s and every failure), `Always` or `Never`, so quick image
+conversions do not spam the Action Center. Toasts use the registry AUMID method and protocol activation
+(`file:` URIs) for "open" and "show in Explorer", so no COM activator is required.
+
+## D17 — Frame-time overlay
+`Ctrl+Shift+F12` toggles the overlay (registered with RegisterHotKey; `--frame-stats` turns it on at start
+if another app owns the shortcut). `--perf-test` produces the numbers in `docs/perf.md`.
