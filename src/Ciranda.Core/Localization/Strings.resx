@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Wheel captions -->
+  <data name="Caption_ConvertTo" xml:space="preserve"><value>Converter para {0}</value></data>
+  <data name="Center_Files" xml:space="preserve"><value>{0} arquivos</value></data>
+  <data name="Center_Items" xml:space="preserve"><value>{0} itens</value></data>
+  <data name="Disabled_Requires" xml:space="preserve"><value>Requer {0}</value></data>
+  <data name="Disabled_Or" xml:space="preserve"><value> ou </value></data>
+  <data name="Disabled_HeicEncoderHint" xml:space="preserve"><value>Nenhum codificador HEIC encontrado. Instale as extensões HEIF e HEVC da Microsoft Store.</value></data>
+
+  <!-- Tools: wheel label (uppercase) and name (sentence case) -->
+  <data name="Tool_compress_Label" xml:space="preserve"><value>COMPRIMIR</value></data>
+  <data name="Tool_compress_Name" xml:space="preserve"><value>Comprimir</value></data>
+  <data name="Tool_metadata_Label" xml:space="preserve"><value>METADADOS</value></data>
+  <data name="Tool_metadata_Name" xml:space="preserve"><value>Metadados</value></data>
+  <data name="Tool_edit_Label" xml:space="preserve"><value>EDITAR</value></data>
+  <data name="Tool_edit_Name" xml:space="preserve"><value>Editar</value></data>
+  <data name="Tool_annotate_Label" xml:space="preserve"><value>ANOTAR</value></data>
+  <data name="Tool_annotate_Name" xml:space="preserve"><value>Anotar</value></data>
+  <data name="Tool_background_Label" xml:space="preserve"><value>FUNDO</value></data>
+  <data name="Tool_background_Name" xml:space="preserve"><value>Fundo</value></data>
+  <data name="Tool_crop_Label" xml:space="preserve"><value>RECORTAR</value></data>
+  <data name="Tool_crop_Name" xml:space="preserve"><value>Recortar</value></data>
+  <data name="Tool_redact_Label" xml:space="preserve"><value>OCULTAR</value></data>
+  <data name="Tool_redact_Name" xml:space="preserve"><value>Ocultar</value></data>
+  <data name="Tool_mute_Label" xml:space="preserve"><value>MUDO</value></data>
+  <data name="Tool_mute_Name" xml:space="preserve"><value>Remover áudio</value></data>
+  <data name="Tool_trim_Label" xml:space="preserve"><value>APARAR</value></data>
+  <data name="Tool_trim_Name" xml:space="preserve"><value>Aparar</value></data>
+  <data name="Tool_speed_Label" xml:space="preserve"><value>VELOCIDADE</value></data>
+  <data name="Tool_speed_Name" xml:space="preserve"><value>Velocidade</value></data>
+  <data name="Tool_frame_Label" xml:space="preserve"><value>QUADRO</value></data>
+  <data name="Tool_frame_Name" xml:space="preserve"><value>Exportar quadros</value></data>
+  <data name="Tool_split_Label" xml:space="preserve"><value>DIVIDIR</value></data>
+  <data name="Tool_split_Name" xml:space="preserve"><value>Dividir</value></data>
+  <data name="Tool_normalize_Label" xml:space="preserve"><value>NORMALIZAR</value></data>
+  <data name="Tool_normalize_Name" xml:space="preserve"><value>Normalizar volume</value></data>
+  <data name="Tool_visualize_Label" xml:space="preserve"><value>VISUALIZAR</value></data>
+  <data name="Tool_visualize_Name" xml:space="preserve"><value>Vídeo com forma de onda</value></data>
+  <data name="Tool_channels_Label" xml:space="preserve"><value>CANAIS</value></data>
+  <data name="Tool_channels_Name" xml:space="preserve"><value>Mono ↔ estéreo</value></data>
+  <data name="Tool_beep_Label" xml:space="preserve"><value>BIPE</value></data>
+  <data name="Tool_beep_Name" xml:space="preserve"><value>Bipe</value></data>
+  <data name="Tool_organize_Label" xml:space="preserve"><value>ORGANIZAR</value></data>
+  <data name="Tool_organize_Name" xml:space="preserve"><value>Organizar páginas</value></data>
+  <data name="Tool_extract_Label" xml:space="preserve"><value>EXTRAIR</value></data>
+  <data name="Tool_extract_Name" xml:space="preserve"><value>Extrair</value></data>
+  <data name="Tool_create-pdf_Label" xml:space="preserve"><value>CRIAR PDF</value></data>
+  <data name="Tool_create-pdf_Name" xml:space="preserve"><value>Criar PDF</value></data>
+  <data name="Tool_collage_Label" xml:space="preserve"><value>COLAGEM</value></data>
+  <data name="Tool_collage_Name" xml:space="preserve"><value>Colagem</value></data>
+  <data name="Tool_join-videos_Label" xml:space="preserve"><value>JUNTAR</value></data>
+  <data name="Tool_join-videos_Name" xml:space="preserve"><value>Juntar vídeos</value></data>
+  <data name="Tool_merge-pdfs_Label" xml:space="preserve"><value>MESCLAR</value></data>
+  <data name="Tool_merge-pdfs_Name" xml:space="preserve"><value>Mesclar PDFs</value></data>
+
+  <!-- Actions -->
+  <data name="Tool_share_Label" xml:space="preserve"><value>COMPARTILHAR</value></data>
+  <data name="Tool_share_Name" xml:space="preserve"><value>Compartilhar</value></data>
+  <data name="Tool_float_Label" xml:space="preserve"><value>FLUTUAR</value></data>
+  <data name="Tool_float_Name" xml:space="preserve"><value>Colocar na prateleira</value></data>
+  <data name="Tool_copy_Label" xml:space="preserve"><value>COPIAR</value></data>
+  <data name="Tool_copy_Name" xml:space="preserve"><value>Copiar arquivos</value></data>
+  <data name="Tool_move_Label" xml:space="preserve"><value>MOVER</value></data>
+  <data name="Tool_move_Name" xml:space="preserve"><value>Mover para…</value></data>
+  <data name="Tool_copy-path_Label" xml:space="preserve"><value>COPIAR CAMINHO</value></data>
+  <data name="Tool_copy-path_Name" xml:space="preserve"><value>Copiar caminho</value></data>
+  <data name="Tool_terminal_Label" xml:space="preserve"><value>TERMINAL</value></data>
+  <data name="Tool_terminal_Name" xml:space="preserve"><value>Abrir no terminal</value></data>
+
+  <!-- Output suffixes (M = masculine noun, F = feminine noun) -->
+  <data name="Suffix_compress_M" xml:space="preserve"><value>comprimido</value></data>
+  <data name="Suffix_compress_F" xml:space="preserve"><value>comprimida</value></data>
+  <data name="Suffix_metadata" xml:space="preserve"><value>metadados</value></data>
+  <data name="Suffix_metadata_strip" xml:space="preserve"><value>sem metadados</value></data>
+  <data name="Suffix_edit_M" xml:space="preserve"><value>editado</value></data>
+  <data name="Suffix_edit_F" xml:space="preserve"><value>editada</value></data>
+  <data name="Suffix_annotate_M" xml:space="preserve"><value>anotado</value></data>
+  <data name="Suffix_annotate_F" xml:space="preserve"><value>anotada</value></data>
+  <data name="Suffix_background" xml:space="preserve"><value>com fundo</value></data>
+  <data name="Suffix_crop_M" xml:space="preserve"><value>recortado</value></data>
+  <data name="Suffix_crop_F" xml:space="preserve"><value>recortada</value></data>
+  <data name="Suffix_redact_M" xml:space="preserve"><value>ocultado</value></data>
+  <data name="Suffix_redact_F" xml:space="preserve"><value>ocultada</value></data>
+  <data name="Suffix_mute" xml:space="preserve"><value>mudo</value></data>
+  <data name="Suffix_trim_M" xml:space="preserve"><value>aparado</value></data>
+  <data name="Suffix_trim_F" xml:space="preserve"><value>aparada</value></data>
+  <data name="Suffix_speed" xml:space="preserve"><value>velocidade {0}x</value></data>
+  <data name="Suffix_frame" xml:space="preserve"><value>quadro {0}</value></data>
+  <data name="Suffix_part" xml:space="preserve"><value>parte {0}</value></data>
+  <data name="Suffix_page" xml:space="preserve"><value>página {0}</value></data>
+  <data name="Suffix_slide" xml:space="preserve"><value>slide {0}</value></data>
+  <data name="Suffix_normalize_M" xml:space="preserve"><value>normalizado</value></data>
+  <data name="Suffix_normalize_F" xml:space="preserve"><value>normalizada</value></data>
+  <data name="Suffix_visualize" xml:space="preserve"><value>forma de onda</value></data>
+  <data name="Suffix_mono" xml:space="preserve"><value>mono</value></data>
+  <data name="Suffix_stereo" xml:space="preserve"><value>estéreo</value></data>
+  <data name="Suffix_beep" xml:space="preserve"><value>com bipe</value></data>
+  <data name="Suffix_organize_M" xml:space="preserve"><value>organizado</value></data>
+  <data name="Suffix_organize_F" xml:space="preserve"><value>organizada</value></data>
+  <data name="Suffix_join" xml:space="preserve"><value>juntos</value></data>
+  <data name="Suffix_merge" xml:space="preserve"><value>mesclado</value></data>
+  <data name="Suffix_collage" xml:space="preserve"><value>colagem</value></data>
+  <data name="Suffix_andMore" xml:space="preserve"><value>e mais {0}</value></data>
+  <data name="Folder_pages" xml:space="preserve"><value>páginas</value></data>
+  <data name="Folder_slides" xml:space="preserve"><value>slides</value></data>
+  <data name="Folder_sheets" xml:space="preserve"><value>abas</value></data>
+  <data name="Folder_parts" xml:space="preserve"><value>trechos</value></data>
+  <data name="Folder_frames" xml:space="preserve"><value>quadros</value></data>
+
+  <!-- Engines -->
+  <data name="Engine_Builtin" xml:space="preserve"><value>Ciranda (integrado)</value></data>
+  <data name="Engine_Magick" xml:space="preserve"><value>Magick.NET</value></data>
+  <data name="Engine_HeifEncoder" xml:space="preserve"><value>codificador HEIC</value></data>
+  <data name="Engine_HeifEncoder_Install" xml:space="preserve"><value>Instale “Extensões de Imagem HEIF” e “Extensões de Vídeo HEVC” pela Microsoft Store e reinicie a Ciranda.</value></data>
+  <data name="Engine_AvifEncoder" xml:space="preserve"><value>codificador AVIF</value></data>
+  <data name="Engine_AvifEncoder_Install" xml:space="preserve"><value>O codificador AVIF vem com o Magick.NET e o FFmpeg empacotados. Reinstale a Ciranda.</value></data>
+  <data name="Engine_Pdfium" xml:space="preserve"><value>PDFium</value></data>
+  <data name="Engine_PdfPig" xml:space="preserve"><value>PdfPig</value></data>
+  <data name="Engine_PdfSharp" xml:space="preserve"><value>PDFsharp</value></data>
+  <data name="Engine_Qpdf" xml:space="preserve"><value>qpdf</value></data>
+  <data name="Engine_Qpdf_Install" xml:space="preserve"><value>O qpdf vem empacotado. Reinstale a Ciranda ou informe o caminho do qpdf.exe nas Configurações.</value></data>
+  <data name="Engine_OpenXml" xml:space="preserve"><value>Open XML SDK</value></data>
+  <data name="Engine_ClosedXml" xml:space="preserve"><value>ClosedXML</value></data>
+  <data name="Engine_ExcelDataReader" xml:space="preserve"><value>ExcelDataReader</value></data>
+  <data name="Engine_CsvHelper" xml:space="preserve"><value>CsvHelper</value></data>
+  <data name="Engine_Markdig" xml:space="preserve"><value>Markdig</value></data>
+  <data name="Engine_Pandoc" xml:space="preserve"><value>Pandoc</value></data>
+  <data name="Engine_Pandoc_Install" xml:space="preserve"><value>O Pandoc vem empacotado. Reinstale a Ciranda ou informe o caminho do pandoc.exe nas Configurações.</value></data>
+  <data name="Engine_WebView2" xml:space="preserve"><value>WebView2</value></data>
+  <data name="Engine_WebView2_Install" xml:space="preserve"><value>Instale o Microsoft Edge WebView2 Runtime (já vem no Windows 11).</value></data>
+  <data name="Engine_SharpCompress" xml:space="preserve"><value>SharpCompress</value></data>
+  <data name="Engine_Ffmpeg" xml:space="preserve"><value>FFmpeg</value></data>
+  <data name="Engine_Ffmpeg_Install" xml:space="preserve"><value>O FFmpeg vem empacotado. Reinstale a Ciranda ou informe o caminho do ffmpeg.exe nas Configurações.</value></data>
+  <data name="Engine_Word" xml:space="preserve"><value>Microsoft Word</value></data>
+  <data name="Engine_Word_Install" xml:space="preserve"><value>Instale o Microsoft Office (Word) ou o LibreOffice, que é gratuito.</value></data>
+  <data name="Engine_PowerPoint" xml:space="preserve"><value>Microsoft PowerPoint</value></data>
+  <data name="Engine_PowerPoint_Install" xml:space="preserve"><value>Instale o Microsoft Office (PowerPoint) ou o LibreOffice, que é gratuito.</value></data>
+  <data name="Engine_Excel" xml:space="preserve"><value>Microsoft Excel</value></data>
+  <data name="Engine_Excel_Install" xml:space="preserve"><value>Instale o Microsoft Office (Excel) ou o LibreOffice, que é gratuito.</value></data>
+  <data name="Engine_LibreOffice" xml:space="preserve"><value>LibreOffice</value></data>
+  <data name="Engine_LibreOffice_Install" xml:space="preserve"><value>Baixe e instale o LibreOffice (gratuito) em libreoffice.org e reinicie a Ciranda.</value></data>
+  <data name="Engine_WindowsOcr" xml:space="preserve"><value>OCR do Windows</value></data>
+  <data name="Engine_WindowsOcr_Install" xml:space="preserve"><value>Adicione um idioma com “Reconhecimento óptico de caracteres” em Configurações › Hora e idioma › Idioma.</value></data>
+  <data name="Engine_Tesseract" xml:space="preserve"><value>Tesseract OCR</value></data>
+  <data name="Engine_FaceDetector" xml:space="preserve"><value>Detecção de rostos do Windows</value></data>
+
+  <!-- Errors -->
+  <data name="Error_Generic" xml:space="preserve"><value>Não foi possível processar “{0}”.</value></data>
+  <data name="Error_NotFound" xml:space="preserve"><value>“{0}” não foi encontrado. Ele pode ter sido movido ou apagado.</value></data>
+  <data name="Error_Empty" xml:space="preserve"><value>“{0}” está vazio (0 bytes).</value></data>
+  <data name="Error_Corrupt" xml:space="preserve"><value>“{0}” parece estar corrompido ou não é um arquivo {1} válido.</value></data>
+  <data name="Error_Unsupported" xml:space="preserve"><value>“{0}” não é um formato suportado para esta operação.</value></data>
+  <data name="Error_NoSpace" xml:space="preserve"><value>Espaço insuficiente em {0}: são necessários cerca de {1} e há {2} livres.</value></data>
+  <data name="Error_AccessDenied" xml:space="preserve"><value>Sem permissão para gravar em “{0}”.</value></data>
+  <data name="Error_EngineMissing" xml:space="preserve"><value>{0} não está disponível neste computador.</value></data>
+  <data name="Error_Timeout" xml:space="preserve"><value>{0} demorou demais e foi interrompido.</value></data>
+  <data name="Error_PagesNoPreview" xml:space="preserve"><value>Arquivos do Pages sem prévia embutida não são suportados.</value></data>
+  <data name="Error_ZipSlip" xml:space="preserve"><value>“{0}” contém caminhos inseguros (fora da pasta de destino) e não foi extraído.</value></data>
+  <data name="Error_ZipBomb" xml:space="preserve"><value>“{0}” descompactado passaria do limite de {1}. Aumente o limite nas Configurações se confiar neste arquivo.</value></data>
+  <data name="Error_Password" xml:space="preserve"><value>“{0}” é protegido por senha.</value></data>
+  <data name="Error_Engine" xml:space="preserve"><value>{0} não conseguiu converter “{1}”.</value></data>
+  <data name="Error_Impossible" xml:space="preserve"><value>Não é possível atingir esse tamanho mantendo uma qualidade aceitável. O menor resultado possível tem {0}.</value></data>
+  <data name="Note_ReadOnlyFallback" xml:space="preserve"><value>A pasta original não permite gravação; o resultado foi salvo em {0}.</value></data>
+</root>

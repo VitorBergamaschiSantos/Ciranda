@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(CirandaWindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(CirandaMinOs)</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Ciranda</AssemblyName>
+    <RootNamespace>Ciranda.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\ciranda.ico</ApplicationIcon>
+    <StartupObject>Ciranda.App.Program</StartupObject>
+    <!-- Program.Main enforces single instance before WPF starts. -->
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+  <ItemGroup>
+
+    <Resource Include="Assets\ciranda.ico" />
+    <Resource Include="Assets\ciranda-*.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ciranda.Core\Ciranda.Core.csproj" />
+    <ProjectReference Include="..\Ciranda.Interop\Ciranda.Interop.csproj" />
+    <ProjectReference Include="..\Ciranda.Engines\Ciranda.Engines.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="H.NotifyIcon.Wpf" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DragHarness" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,28 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+*.binlog
+TestResults/
+coverage*/
+
+# Third-party engines (downloaded and verified by engines/fetch.ps1)
+engines/*
+!engines/fetch.ps1
+!engines/engines.json
+!engines/README.md
+
+# Generated test fixtures (regenerated deterministically by Ciranda.Fixtures)
+tests/fixtures-out/
+
+# Installer output
+installer/Output/
+
+# OS
+Thumbs.db
+desktop.ini

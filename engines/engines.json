@@ -1,0 +1,44 @@
+{
+  "$comment": "Pinned third-party engines. engines/fetch.ps1 downloads each archive, verifies the SHA-256 and extracts only the listed entries. Update the version, url and sha256 together.",
+  "engines": [
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg (gyan.dev full build)",
+      "version": "9.1",
+      "license": "GPL-3.0-or-later",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+      "sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+      "extract": [
+        { "from": "ffmpeg-9.1-full_build/bin/ffmpeg.exe", "to": "ffmpeg/ffmpeg.exe" },
+        { "from": "ffmpeg-9.1-full_build/bin/ffprobe.exe", "to": "ffmpeg/ffprobe.exe" },
+        { "from": "ffmpeg-9.1-full_build/LICENSE", "to": "ffmpeg/LICENSE.txt" },
+        { "from": "ffmpeg-9.1-full_build/README.txt", "to": "ffmpeg/README.txt" }
+      ]
+    },
+    {
+      "id": "pandoc",
+      "name": "Pandoc",
+      "version": "3.14",
+      "license": "GPL-2.0-or-later",
+      "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-windows-x86_64.zip",
+      "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b",
+      "extract": [
+        { "from": "pandoc-3.14/pandoc.exe", "to": "pandoc/pandoc.exe" },
+        { "from": "pandoc-3.14/COPYING.rtf", "to": "pandoc/COPYING.rtf" },
+        { "from": "pandoc-3.14/COPYRIGHT.txt", "to": "pandoc/COPYRIGHT.txt" }
+      ]
+    },
+    {
+      "id": "qpdf",
+      "name": "qpdf",
+      "version": "12.4.2",
+      "license": "Apache-2.0",
+      "url": "https://github.com/qpdf/qpdf/releases/download/v12.4.2/qpdf-12.4.2-msvc64.zip",
+      "sha256": "db87077e683630c1217e0e8f9a20a9749d952ab676e881c3689187763a5de25d",
+      "extract": [
+        { "from": "qpdf-12.4.2-msvc64/bin/", "to": "qpdf/bin/" },
+        { "from": "qpdf-12.4.2-msvc64/share/doc/qpdf/manual-html/_sources/license.rst.txt", "to": "qpdf/LICENSE.txt" }
+      ]
+    }
+  ]
+}

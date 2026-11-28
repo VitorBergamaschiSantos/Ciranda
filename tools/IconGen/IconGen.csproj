@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Renders the Ciranda brand icon (a ring of six rounded "dancers") into src/Ciranda.App/Assets. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(CirandaWindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(CirandaMinOs)</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\Ciranda.App\Wheel\SliceGeometry.cs" Link="SliceGeometry.cs" />
+  </ItemGroup>
+</Project>

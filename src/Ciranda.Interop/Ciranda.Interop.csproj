@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(CirandaWindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(CirandaMinOs)</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Ciranda.Interop</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ciranda.Core\Ciranda.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ciranda.Engines.Tests" />
+    <InternalsVisibleTo Include="DragHarness" />
+  </ItemGroup>
+</Project>

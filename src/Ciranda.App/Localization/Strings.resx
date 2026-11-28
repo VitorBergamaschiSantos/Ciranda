@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AppName" xml:space="preserve"><value>Ciranda</value></data>
+  <data name="Tray_Tooltip" xml:space="preserve"><value>Ciranda — arraste um arquivo e toque Shift</value></data>
+  <data name="Tray_TooltipPaused" xml:space="preserve"><value>Ciranda — atalhos pausados</value></data>
+  <data name="Tray_OpenFile" xml:space="preserve"><value>Abrir arquivo…</value></data>
+  <data name="Tray_Pause" xml:space="preserve"><value>Pausar atalhos</value></data>
+  <data name="Tray_Shelf" xml:space="preserve"><value>Prateleira</value></data>
+  <data name="Tray_Settings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Sair</value></data>
+
+  <data name="Error_Title" xml:space="preserve"><value>Algo deu errado</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>A Ciranda encontrou um erro inesperado, mas continua funcionando. Os detalhes foram gravados no log.</value></data>
+  <data name="Error_CopyDetails" xml:space="preserve"><value>Copiar detalhes</value></data>
+  <data name="Error_OpenLogs" xml:space="preserve"><value>Abrir logs</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Salvar</value></data>
+
+  <data name="Elevated_Title" xml:space="preserve"><value>A Ciranda está rodando como administrador</value></data>
+  <data name="Elevated_Body" xml:space="preserve"><value>O Windows bloqueia arrastos vindos do Explorer para apps elevados, então a roda não vai abrir. Reinicie a Ciranda sem privilégios de administrador.</value></data>
+  <data name="Elevated_Restart" xml:space="preserve"><value>Reiniciar sem elevação</value></data>
+  <data name="Elevated_Continue" xml:space="preserve"><value>Continuar assim</value></data>
+</root>

@@ -1,0 +1,39 @@
+# Design decisions
+
+Short records of choices that deviate from, or refine, the original specification. Newest last.
+
+## D1 — Repository outside OneDrive
+The repo lives in `C:\dev\Ciranda` (not in the OneDrive-synced folder) because `bin/obj` and ~700 MB of engines
+cause sync conflicts and file locks during builds.
+
+## D2 — FluentAssertions 7.2.2
+FluentAssertions 8.x moved to a commercial license (Xceed). 7.2.2 is the last Apache-2.0 release and has the
+API we need.
+
+## D3 — Pinned engines
+FFmpeg 9.1 (gyan.dev full build, GPL), Pandoc 3.14, qpdf 12.4.2 (msvc64). `engines/engines.json` pins URL +
+SHA-256; `engines/fetch.ps1` refuses any mismatch. FFmpeg and Pandoc are each ~230 MB static executables.
+gyan.dev publishes no win-arm64 build; an arm64 package would need BtbN's arm64 FFmpeg and has no official
+Pandoc arm64 build (Pandoc x64 runs under emulation on Windows 11 arm64).
+
+## D4 — Apple Pages
+Generating `.pages` is not feasible on Windows. ODT replaces PAGES as an output in every wheel. `.pages` input
+is best effort: the embedded `QuickLook/Preview.pdf` (or `preview.jpg`) is used; otherwise the user sees
+"Arquivos do Pages sem prévia embutida não são suportados".
+
+## D5 — HEIC and AVIF are capabilities, not engines
+`EngineId.HeifEncoder` / `AvifEncoder` are satisfied by whichever encoder works on the machine (Magick.NET
+first; then the Windows HEIF WIC encoder for HEIC, FFmpeg for AVIF). The catalog's generic Magick route
+explicitly excludes HEIC/AVIF/PDF so a missing encoder disables the slice instead of falling through.
+
+## D6 — Categories without tools
+Documents, Presentations, Spreadsheets, EPUB and Subtitles have no Ctrl tools in the specification. Tapping
+the tools key over them shows the Actions wheel instead of an empty wheel.
+
+## D7 — Multi-file Ctrl wheel
+With 2+ files of one category the Ctrl wheel shows only tools marked `SupportsMultiple` plus the multi-file
+tools (single-file editors such as Edit or Annotate are hidden rather than disabled).
+
+## D8 — GIF input
+GIF is a target of the video wheel but the specification lists it as an input nowhere, so a dropped `.gif`
+gets the Actions wheel. Adding it as an input is a one-line catalog change if desired.

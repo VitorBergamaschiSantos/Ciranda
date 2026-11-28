@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Tray_Tooltip" xml:space="preserve"><value>Ciranda — drag a file and tap Shift</value></data>
+  <data name="Tray_TooltipPaused" xml:space="preserve"><value>Ciranda — shortcuts paused</value></data>
+  <data name="Tray_OpenFile" xml:space="preserve"><value>Open file…</value></data>
+  <data name="Tray_Pause" xml:space="preserve"><value>Pause shortcuts</value></data>
+  <data name="Tray_Shelf" xml:space="preserve"><value>Shelf</value></data>
+  <data name="Tray_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
+
+  <data name="Error_Title" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>Ciranda hit an unexpected error but keeps running. The details were written to the log.</value></data>
+  <data name="Error_CopyDetails" xml:space="preserve"><value>Copy details</value></data>
+  <data name="Error_OpenLogs" xml:space="preserve"><value>Open logs</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
+
+  <data name="Elevated_Title" xml:space="preserve"><value>Ciranda is running as administrator</value></data>
+  <data name="Elevated_Body" xml:space="preserve"><value>Windows blocks drags from Explorer into elevated apps, so the wheel will not open. Restart Ciranda without administrator rights.</value></data>
+  <data name="Elevated_Restart" xml:space="preserve"><value>Restart without elevation</value></data>
+  <data name="Elevated_Continue" xml:space="preserve"><value>Keep running</value></data>
+</root>

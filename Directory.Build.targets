@@ -1,0 +1,6 @@
+<Project>
+  <!-- WPF projects drop System.IO from implicit usings (to avoid Shapes.Path clashes); we never import Shapes globally. -->
+  <ItemGroup Condition="'$(UseWPF)' == 'true'">
+    <Using Include="System.IO" />
+  </ItemGroup>
+</Project>
