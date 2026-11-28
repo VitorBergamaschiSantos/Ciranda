@@ -141,6 +141,8 @@
   <data name="Error_ZipBomb" xml:space="preserve"><value>Extracting “{0}” would exceed the {1} limit. Raise the limit in Settings if you trust this file.</value></data>
   <data name="Error_Password" xml:space="preserve"><value>“{0}” is password protected.</value></data>
   <data name="Error_Engine" xml:space="preserve"><value>{0} could not convert “{1}”.</value></data>
+  <data name="Error_NoAudio" xml:space="preserve"><value>The file has no audio track.</value></data>
+  <data name="Error_NoVideo" xml:space="preserve"><value>The file has no video track.</value></data>
   <data name="Error_Impossible" xml:space="preserve"><value>That size cannot be reached with acceptable quality. The smallest possible result is {0}.</value></data>
   <data name="Note_ReadOnlyFallback" xml:space="preserve"><value>The original folder is read-only; the result was saved to {0}.</value></data>
 </root>

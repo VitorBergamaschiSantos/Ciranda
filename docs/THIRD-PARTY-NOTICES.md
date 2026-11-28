@@ -42,7 +42,7 @@ the date of distribution.
 | Magick.NET-Q16-AnyCPU (ImageMagick and bundled delegates) | 15.1.1 | Apache-2.0; ImageMagick License |
 | Svg.Skia / SkiaSharp | 5.2.4 | MIT |
 | UglyToad.PdfPig | 0.1.16 | Apache-2.0 |
-| PDFsharp | 6.5.0 | MIT |
+| PDFsharp | 6.2.4 (last MIT release; 6.5+ is AGPL-3.0-only) | MIT |
 | PDFtoImage (PDFium binaries by bblanchon) | 5.4.0 | MIT; PDFium: BSD-3-Clause / Apache-2.0 |
 | DocumentFormat.OpenXml | 3.5.1 | MIT |
 | ClosedXML | 0.105.1 | MIT |

@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DragHarness", "tools\DragHa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ciranda.Engines.Tests", "tests\Ciranda.Engines.Tests\Ciranda.Engines.Tests.csproj", "{E9CB580A-468D-4957-9DE5-439BE318F3F8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ciranda.Fixtures", "tests\Ciranda.Fixtures\Ciranda.Fixtures.csproj", "{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -131,6 +133,18 @@ Global
 		{E9CB580A-468D-4957-9DE5-439BE318F3F8}.Release|x64.Build.0 = Release|Any CPU
 		{E9CB580A-468D-4957-9DE5-439BE318F3F8}.Release|x86.ActiveCfg = Release|Any CPU
 		{E9CB580A-468D-4957-9DE5-439BE318F3F8}.Release|x86.Build.0 = Release|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Debug|x64.Build.0 = Debug|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Debug|x86.Build.0 = Debug|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Release|x64.ActiveCfg = Release|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Release|x64.Build.0 = Release|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Release|x86.ActiveCfg = Release|Any CPU
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -144,5 +158,6 @@ Global
 		{8E8AB7BE-1DF5-419D-AB39-7C29D1ED445B} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 		{CBFCAA66-0BAB-4910-A72D-45F591F423CD} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 		{E9CB580A-468D-4957-9DE5-439BE318F3F8} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{D6F22980-AB5B-4AEA-BFEA-B316BB0F161A} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

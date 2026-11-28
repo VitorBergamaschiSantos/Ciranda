@@ -7,8 +7,8 @@ Atualizado a cada etapa. Usado para retomar o trabalho exatamente de onde parou.
 | 1 | Base | ✅ concluído | 32d1e38 |
 | 2 | Interação + DragHarness | ✅ concluído (7/7 cenários) | 1f9a135 |
 | 3 | Roda final (neumórfico + vidro), molas, HUD, fps | ✅ concluído | (ver git log) |
-| 4 | Imagens/áudio/vídeo/legendas/compactados + matriz | 🔄 em andamento | |
-| 5 | PDF/Documentos/Apresentações/Planilhas/EPUB + matriz | ⏳ | |
+| 4 | Imagens/áudio/vídeo/legendas/compactados + matriz | ✅ concluído | (ver git log) |
+| 5 | PDF/Documentos/Apresentações/Planilhas/EPUB + matriz | 🔄 em andamento | |
 | 6 | Ferramentas com janela | ⏳ | |
 | 7 | Ações de arquivo + prateleira | ⏳ | |
 | 8 | Bandeja, Configurações, 1ª execução, pt-BR/en, notificações | ⏳ | |
@@ -25,5 +25,6 @@ Atualizado a cada etapa. Usado para retomar o trabalho exatamente de onde parou.
 - Encerrar instâncias de `Ciranda.exe` antes de compilar (o executável fica travado).
 
 ## Próximo passo
-Marco 4: ProcessRunner + Job Object, Ciranda.Fixtures, conversores de imagem (PDF), áudio, vídeo, legendas e
-compactados, ferramentas diretas (Mudo, Extrair, Canais), matriz de conversão gerada do catálogo.
+Marco 5: PdfPig/PDFtoImage/OpenXml/ClosedXML/ExcelDataReader/CsvHelper/Markdig/WebView2; Office COM (Word/PowerPoint/
+Excel) → LibreOffice → Pandoc; fixtures de documentos; matriz para Pdf/Document/Presentation/Spreadsheet/Epub;
+ferramentas diretas Dividir PDF; página "Mecanismos" (pode ficar para o Marco 8 com as Configurações).

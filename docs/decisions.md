@@ -91,3 +91,10 @@ conversions do not spam the Action Center. Toasts use the registry AUMID method 
 ## D17 — Frame-time overlay
 `Ctrl+Shift+F12` toggles the overlay (registered with RegisterHotKey; `--frame-stats` turns it on at start
 if another app owns the shortcut). `--perf-test` produces the numbers in `docs/perf.md`.
+
+## D18 — PDFsharp pinned to 6.2.4 (MIT)
+PDFsharp 6.5.0 is licensed **AGPL-3.0-only** (with a commercial option) and refuses to run until a license is
+loaded (`PdfSharpLicenseException`). The specification requires the MIT PDFsharp, so the project pins
+6.2.4, the last MIT release. Every other package was re-checked on 2026-11-28 (all MIT, Apache-2.0,
+BSD-2-Clause or MS-PL; WebView2 SDK under Microsoft's BSD-style license). Upgrading PDFsharp past 6.2.x
+requires a licensing decision.

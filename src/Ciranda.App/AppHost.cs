@@ -7,7 +7,6 @@ using Ciranda.Core.Jobs;
 using Ciranda.Core.Settings;
 using Ciranda.Engines;
 using Ciranda.Engines.Conversion;
-using Ciranda.Engines.Images;
 using Ciranda.Interop.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -41,11 +40,17 @@ public static class AppHost
         services.AddSingleton<IEngineAvailability>(sp => sp.GetRequiredService<EngineLocator>());
 
         // Conversion pipeline
-        services.AddSingleton<IConverter, ImageConverter>();
         services.AddSingleton(sp =>
         {
             var settings = sp.GetRequiredService<SettingsService>();
-            return new ConversionExecutor(sp.GetServices<IConverter>(), sp.GetServices<IToolRunner>(), sp.GetRequiredService<IEngineAvailability>(),
+            return new EngineSet(sp.GetRequiredService<EngineLocator>(), () => settings.Current);
+        });
+        services.AddSingleton(sp => sp.GetRequiredService<EngineSet>().Ffmpeg);
+        services.AddSingleton(sp =>
+        {
+            var settings = sp.GetRequiredService<SettingsService>();
+            var engines = sp.GetRequiredService<EngineSet>();
+            return new ConversionExecutor(engines.Converters, engines.Tools, sp.GetRequiredService<IEngineAvailability>(),
                 () => settings.Current, sp.GetRequiredService<ILogger<ConversionExecutor>>());
         });
         services.AddSingleton(sp => new JobQueue(sp.GetRequiredService<ConversionExecutor>(),

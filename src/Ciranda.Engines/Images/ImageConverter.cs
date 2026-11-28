@@ -13,12 +13,19 @@ namespace Ciranda.Engines.Images;
 public sealed class ImageConverter : IConverter
 {
     public bool Supports(Category category, string routeName) =>
-        category == Category.Image && routeName is "magick" or "heif-encoder" or "avif-encoder";
+        category == Category.Image && routeName is "magick" or "heif-encoder" or "avif-encoder" or "magick+pdfsharp";
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionContext context, CancellationToken cancellationToken) =>
         Task.Run<IReadOnlyList<string>>(() =>
         {
             context.Report(0.05, null);
+            if (context.ToFormat == "pdf")
+            {
+                using var pdf = context.Output.NewFile(context.BaseName, "pdf");
+                ImagePdf.Write([context.InputPath], pdf.TempPath, context.Quality, p => context.Report(p, null), cancellationToken);
+                return [pdf.Commit()];
+            }
+
             using var image = ImageIO.Load(context.InputPath, context.FromFormat);
             cancellationToken.ThrowIfCancellationRequested();
             context.Report(0.4, null);

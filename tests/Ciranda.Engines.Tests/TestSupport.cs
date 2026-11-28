@@ -18,9 +18,13 @@ internal static class Engines
 
     public static CirandaSettings Settings { get; } = new();
 
-    public static IReadOnlyList<IConverter> Converters { get; } = [new ImageConverter()];
+    private static readonly Lazy<EngineSet> SetLazy = new(() => new EngineSet(Locator, () => Settings));
 
-    public static IReadOnlyList<IToolRunner> Tools { get; } = [];
+    public static EngineSet Set => SetLazy.Value;
+
+    public static IReadOnlyList<IConverter> Converters => Set.Converters;
+
+    public static IReadOnlyList<IToolRunner> Tools => Set.Tools;
 
     public static ConversionExecutor Executor(IEngineAvailability? engines = null) =>
         new(Converters, Tools, engines ?? Locator, () => Settings, NullLogger<ConversionExecutor>.Instance);

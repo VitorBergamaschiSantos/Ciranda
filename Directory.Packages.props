@@ -19,7 +19,8 @@
     <PackageVersion Include="Magick.NET-Q16-AnyCPU" Version="15.1.1" />
     <PackageVersion Include="Svg.Skia" Version="5.2.4" />
     <PackageVersion Include="PdfPig" Version="0.1.16" />
-    <PackageVersion Include="PDFsharp" Version="6.5.0" />
+    <!-- 6.2.4 is the last MIT release; 6.5.0 moved to AGPL-3.0-only (docs/decisions.md D18). -->
+    <PackageVersion Include="PDFsharp" Version="6.2.4" />
     <PackageVersion Include="PDFtoImage" Version="5.4.0" />
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <PackageVersion Include="ClosedXML" Version="0.105.1" />

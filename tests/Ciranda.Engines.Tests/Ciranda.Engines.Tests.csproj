@@ -12,11 +12,13 @@
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
     <PackageReference Include="Xunit.SkippableFact" />
     <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="PdfPig" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ciranda.Core\Ciranda.Core.csproj" />
     <ProjectReference Include="..\..\src\Ciranda.Interop\Ciranda.Interop.csproj" />
     <ProjectReference Include="..\..\src\Ciranda.Engines\Ciranda.Engines.csproj" />
+    <ProjectReference Include="..\Ciranda.Fixtures\Ciranda.Fixtures.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

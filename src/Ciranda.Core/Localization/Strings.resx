@@ -166,6 +166,8 @@
   <data name="Error_ZipBomb" xml:space="preserve"><value>“{0}” descompactado passaria do limite de {1}. Aumente o limite nas Configurações se confiar neste arquivo.</value></data>
   <data name="Error_Password" xml:space="preserve"><value>“{0}” é protegido por senha.</value></data>
   <data name="Error_Engine" xml:space="preserve"><value>{0} não conseguiu converter “{1}”.</value></data>
+  <data name="Error_NoAudio" xml:space="preserve"><value>O arquivo não tem nenhuma faixa de áudio.</value></data>
+  <data name="Error_NoVideo" xml:space="preserve"><value>O arquivo não tem nenhuma faixa de vídeo.</value></data>
   <data name="Error_Impossible" xml:space="preserve"><value>Não é possível atingir esse tamanho mantendo uma qualidade aceitável. O menor resultado possível tem {0}.</value></data>
   <data name="Note_ReadOnlyFallback" xml:space="preserve"><value>A pasta original não permite gravação; o resultado foi salvo em {0}.</value></data>
 </root>

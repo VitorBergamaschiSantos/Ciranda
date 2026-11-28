@@ -86,6 +86,8 @@ internal sealed class Harness
             ("no-tap-no-wheel", NoTapNoWheel),
             ("multi-file-common-targets", MultiFile),
             ("select-far-outside-radius", FarOutside),
+            ("convert-video-to-mp3", VideoToMp3),
+            ("ctrl-extract-zip", ExtractZip),
         };
         string? only = ArgValue("--only");
         var results = new List<ScenarioResult>();
@@ -241,6 +243,51 @@ internal sealed class Harness
         var job = await WaitFor("job-finished", 15000);
         Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
         return $"selected {target} at 2.4× the outer radius";
+    }
+
+    private async Task<string> VideoToMp3()
+    {
+        string video = Fixture("sample.mp4", "clipe.mp4");
+        var wheel = await DragAndTap([video], Keys.Shift);
+        await MoveToSlice(wheel, "mp3", 1.0);
+        await ReleaseAndWait("drop");
+        var job = await WaitFor("job-finished", 30000);
+        Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
+        string mp3 = Path.Combine(_workDir, "clipe.mp3");
+        Expect(File.Exists(mp3) && new FileInfo(mp3).Length > 1000, "clipe.mp3 should exist");
+        return $"clipe.mp4 → clipe.mp3 ({new FileInfo(mp3).Length} bytes)";
+    }
+
+    private async Task<string> ExtractZip()
+    {
+        string zip = Fixture("sample.zip", "pacote.zip");
+        var wheel = await DragAndTap([zip], Keys.Ctrl);
+        Expect(wheel.GetProperty("kind").GetString() == "Tools", "Ctrl opens Tools");
+        await MoveToSlice(wheel, "extract", 1.0);
+        await ReleaseAndWait("drop");
+        var job = await WaitFor("job-finished", 15000);
+        Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
+        Expect(File.Exists(Path.Combine(_workDir, "pacote", "leia-me.txt")), "pacote/leia-me.txt should exist");
+        return "pacote.zip extracted to pacote\\";
+    }
+
+    /// <summary>Copies a generated test fixture (tests/fixtures-out) into the work dir.</summary>
+    private string Fixture(string fixture, string name)
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            string root = Path.Combine(dir.FullName, "tests", "fixtures-out");
+            if (Directory.Exists(root))
+            {
+                string? source = Directory.GetFiles(root, fixture, SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+                Expect(source is not null, $"fixture {fixture} missing: run dotnet test first");
+                string target = Path.Combine(_workDir, name);
+                File.Copy(source!, target, overwrite: true);
+                return target;
+            }
+        }
+
+        throw new InvalidOperationException("tests/fixtures-out not found: run dotnet test first");
     }
 
     // ------------------------------------------------------------------ drag mechanics
