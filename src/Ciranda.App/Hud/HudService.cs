@@ -23,12 +23,12 @@ public sealed class HudService
     private Dispatcher? _dispatcher;
     private HudWindow? _window;
 
-    public HudService(SliceExecutor executor, JobQueue queue, ToastService toasts, ILogger<HudService> logger)
+    public HudService(JobLauncher launcher, JobQueue queue, ToastService toasts, ILogger<HudService> logger)
     {
         _queue = queue;
         _toasts = toasts;
         _logger = logger;
-        executor.JobEnqueued += (job, choice) => Add(job, choice.Model.Category, choice.Slice.Caption);
+        launcher.JobEnqueued += Add;
         _queue.JobChanged += OnJobChanged;
         _sweep = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
         _sweep.Tick += (_, _) => Sweep();

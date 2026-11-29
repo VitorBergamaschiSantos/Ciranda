@@ -39,3 +39,24 @@ release; record date, build and result next to each item.
 ## Robustness
 - [ ] Leave the app running for a day with heavy typing: hooks still work (watchdog log shows reinstalls, if any).
 - [ ] Sleep / resume and lock / unlock: the wheel still opens.
+
+## Tool windows (milestone 6)
+- [ ] Each window opens beside the cursor, inside the monitor's work area, with Mica and the accent colour.
+- [ ] Enter saves, Esc cancels; Save is disabled (with the reason in the footer) until the options are valid.
+- [ ] The last choice is remembered per tool (reopen Compress image: same mode/preset).
+- [ ] Compress image: the footer shows the real size estimate; "target size" too small says why.
+- [ ] Compress video: a size goal that cannot be met says the minimum size before saving.
+- [ ] Edit: sliders update the preview smoothly; "before and after" divider moves.
+- [ ] Annotate: arrows/boxes/text/numbers land exactly where drawn in the saved file; Ctrl+Z / Ctrl+Y.
+- [ ] Crop: corners resize, inside drags; fixed ratios hold; video crop shows exact frames while scrubbing.
+- [ ] Redact (image): faces detected and preselected; text areas suggested (dashed) and toggled by click.
+- [ ] Redact (video): areas drawn while a range is selected only cover that range in the result.
+- [ ] Trim: handles, I/O keys, ←/→ frame steps, Space plays (formats MediaElement can't play disable Play).
+- [ ] Split / Frame / Beep: marks appear on the timeline, list items jump to the time, × removes.
+- [ ] Normalize: shows the measured loudness of the first file and the gain to the target.
+- [ ] Visualize: preview frame follows layout/colour/background choices.
+- [ ] Organize PDF: Ctrl/Shift selection, drag reorder (multi-selection moves together), R / Shift+R rotate,
+      Delete removes, duplicate; thumbnails fill progressively on large PDFs.
+- [ ] Merge PDFs / Join videos / Collage: drag to reorder and up/down buttons; output follows the list order.
+- [ ] Metadata: single file shows current values (photo location warning); multi-selection offers strip only.
+- [ ] Output folder rules apply ("ask every time" shows the picker after Save).

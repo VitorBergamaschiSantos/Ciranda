@@ -17,6 +17,9 @@ public sealed record MediaInfo(double? Duration, VideoStreamInfo? Video, AudioSt
     /// <summary>Display size after applying rotation metadata (phones record portrait as rotated landscape).</summary>
     public (int Width, int Height)? DisplaySize => Video is null ? null
         : Math.Abs(Video.Rotation) % 180 == 90 ? (Video.Height, Video.Width) : (Video.Width, Video.Height);
+
+    /// <summary>Container tags (title, artist…), keys in lower case.</summary>
+    public IReadOnlyDictionary<string, string> Tags { get; init; } = new Dictionary<string, string>();
 }
 
 /// <summary>Runs ffmpeg/ffprobe from the EngineLocator with progress parsing and human errors.</summary>
@@ -55,10 +58,18 @@ public sealed class Ffmpeg
     {
         double? duration = null;
         long? bitRate = null;
+        var tagValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (root.TryGetProperty("format", out var format))
         {
             duration = ParseDouble(format, "duration");
             bitRate = (long?)ParseDouble(format, "bit_rate");
+            if (format.TryGetProperty("tags", out var formatTags) && formatTags.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var tag in formatTags.EnumerateObject())
+                {
+                    tagValues[tag.Name.ToLowerInvariant()] = tag.Value.ToString();
+                }
+            }
         }
 
         VideoStreamInfo? video = null;
@@ -117,15 +128,15 @@ public sealed class Ffmpeg
             }
         }
 
-        return new MediaInfo(duration, video, audio, attachedPicture, audioCount, bitRate);
+        return new MediaInfo(duration, video, audio, attachedPicture, audioCount, bitRate) { Tags = tagValues };
     }
 
     /// <summary>
     /// Runs ffmpeg with "-progress pipe:1" and reports progress in [0,1] from out_time against the expected duration.
     /// </summary>
-    public async Task RunAsync(IReadOnlyList<string> arguments, double? duration, Action<double?> progress, string inputForErrors, CancellationToken ct)
+    public async Task<ProcessResult> RunAsync(IReadOnlyList<string> arguments, double? duration, Action<double?> progress, string inputForErrors, CancellationToken ct, string logLevel = "error")
     {
-        var args = new List<string> { "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats" };
+        var args = new List<string> { "-hide_banner", "-nostdin", "-y", "-loglevel", logLevel, "-progress", "pipe:1", "-nostats" };
         args.AddRange(arguments);
         var result = await ProcessRunner.RunAsync(FfmpegPath, args, new ProcessRunOptions
         {
@@ -154,6 +165,8 @@ public sealed class Ffmpeg
 
             throw new CirandaException(L.Format("Error_Engine", "FFmpeg", Path.GetFileName(inputForErrors)), details, inputForErrors);
         }
+
+        return result;
     }
 
     private static bool LooksCorrupt(string stderr) =>

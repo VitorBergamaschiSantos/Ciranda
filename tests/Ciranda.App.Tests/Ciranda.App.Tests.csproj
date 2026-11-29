@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(CirandaWindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(CirandaMinOs)</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="Xunit.SkippableFact" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="WPF-UI" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ciranda.Core\Ciranda.Core.csproj" />
+    <ProjectReference Include="..\..\src\Ciranda.Engines\Ciranda.Engines.csproj" />
+    <ProjectReference Include="..\..\src\Ciranda.App\Ciranda.App.csproj" />
+    <ProjectReference Include="..\Ciranda.Fixtures\Ciranda.Fixtures.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+  </ItemGroup>
+</Project>

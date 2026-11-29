@@ -168,9 +168,11 @@
   <data name="Error_Engine" xml:space="preserve"><value>{0} não conseguiu converter “{1}”.</value></data>
   <data name="Error_NoAudio" xml:space="preserve"><value>O arquivo não tem nenhuma faixa de áudio.</value></data>
   <data name="Error_NoVideo" xml:space="preserve"><value>O arquivo não tem nenhuma faixa de vídeo.</value></data>
+  <data name="Error_EmptyRange" xml:space="preserve"><value>O intervalo escolhido está vazio: o início precisa vir antes do fim.</value></data>
   <data name="Error_Impossible" xml:space="preserve"><value>Não é possível atingir esse tamanho mantendo uma qualidade aceitável. O menor resultado possível tem {0}.</value></data>
   <data name="Note_LayoutMayChange" xml:space="preserve"><value>O layout pode mudar: parágrafos, títulos e tabelas foram reconstruídos a partir do PDF.</value></data>
   <data name="Note_OcrUsed" xml:space="preserve"><value>Algumas páginas eram imagens e foram lidas com OCR; confira o texto.</value></data>
   <data name="Note_OcrMissing" xml:space="preserve"><value>Algumas páginas são imagens e não há OCR disponível; o texto delas não foi extraído.</value></data>
+  <data name="Note_AlreadyOptimized" xml:space="preserve"><value>O arquivo já estava otimizado; a versão nova ficou com tamanho parecido.</value></data>
   <data name="Note_ReadOnlyFallback" xml:space="preserve"><value>A pasta original não permite gravação; o resultado foi salvo em {0}.</value></data>
 </root>

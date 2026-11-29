@@ -143,9 +143,11 @@
   <data name="Error_Engine" xml:space="preserve"><value>{0} could not convert “{1}”.</value></data>
   <data name="Error_NoAudio" xml:space="preserve"><value>The file has no audio track.</value></data>
   <data name="Error_NoVideo" xml:space="preserve"><value>The file has no video track.</value></data>
+  <data name="Error_EmptyRange" xml:space="preserve"><value>The chosen range is empty: the start must come before the end.</value></data>
   <data name="Error_Impossible" xml:space="preserve"><value>That size cannot be reached with acceptable quality. The smallest possible result is {0}.</value></data>
   <data name="Note_LayoutMayChange" xml:space="preserve"><value>The layout may change: paragraphs, headings and tables were rebuilt from the PDF.</value></data>
   <data name="Note_OcrUsed" xml:space="preserve"><value>Some pages were images and were read with OCR; please check the text.</value></data>
   <data name="Note_OcrMissing" xml:space="preserve"><value>Some pages are images and no OCR is available; their text was not extracted.</value></data>
+  <data name="Note_AlreadyOptimized" xml:space="preserve"><value>The file was already optimised; the new version has a similar size.</value></data>
   <data name="Note_ReadOnlyFallback" xml:space="preserve"><value>The original folder is read-only; the result was saved to {0}.</value></data>
 </root>

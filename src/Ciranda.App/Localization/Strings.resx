@@ -39,4 +39,217 @@
   <data name="Epub_Body" xml:space="preserve"><value>“Texto ajustável” reconstrói parágrafos e títulos e se adapta a qualquer tela. “Manter as páginas originais” guarda cada página como imagem, exatamente como no PDF.</value></data>
   <data name="Epub_Reflow" xml:space="preserve"><value>Texto ajustável</value></data>
   <data name="Epub_Fixed" xml:space="preserve"><value>Manter as páginas originais</value></data>
+  <data name="Aspect_Free" xml:space="preserve"><value>Livre</value></data>
+  <data name="Aspect_Original" xml:space="preserve"><value>Original</value></data>
+  <data name="Bg_Color" xml:space="preserve"><value>Cor</value></data>
+  <data name="Bg_Gradient" xml:space="preserve"><value>Degradê</value></data>
+  <data name="Bg_Image" xml:space="preserve"><value>Imagem</value></data>
+  <data name="Filter_Cool" xml:space="preserve"><value>Frio</value></data>
+  <data name="Filter_Fade" xml:space="preserve"><value>Desbotado</value></data>
+  <data name="Filter_Mono" xml:space="preserve"><value>P&amp;B</value></data>
+  <data name="Filter_Noir" xml:space="preserve"><value>Noir</value></data>
+  <data name="Filter_None" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="Filter_Sepia" xml:space="preserve"><value>Sépia</value></data>
+  <data name="Filter_Vivid" xml:space="preserve"><value>Vívido</value></data>
+  <data name="Filter_Warm" xml:space="preserve"><value>Quente</value></data>
+  <data name="Layout_Column" xml:space="preserve"><value>Coluna</value></data>
+  <data name="Layout_Featured" xml:space="preserve"><value>Destaque</value></data>
+  <data name="Layout_Grid" xml:space="preserve"><value>Grade</value></data>
+  <data name="Layout_Landscape" xml:space="preserve"><value>Paisagem 16:9</value></data>
+  <data name="Layout_Portrait" xml:space="preserve"><value>Retrato 9:16</value></data>
+  <data name="Layout_Row" xml:space="preserve"><value>Linha</value></data>
+  <data name="Layout_Square" xml:space="preserve"><value>Quadrado 1:1</value></data>
+  <data name="Lufs_Broadcast" xml:space="preserve"><value>TV / EBU R128 (−23)</value></data>
+  <data name="Lufs_Podcast" xml:space="preserve"><value>Podcast (−16)</value></data>
+  <data name="Lufs_Streaming" xml:space="preserve"><value>Streaming (−14)</value></data>
+  <data name="Meta_Album" xml:space="preserve"><value>Álbum</value></data>
+  <data name="Meta_Artist" xml:space="preserve"><value>Artista</value></data>
+  <data name="Meta_Author" xml:space="preserve"><value>Autor</value></data>
+  <data name="Meta_CameraMake" xml:space="preserve"><value>Fabricante da câmera</value></data>
+  <data name="Meta_CameraModel" xml:space="preserve"><value>Modelo da câmera</value></data>
+  <data name="Meta_Comment" xml:space="preserve"><value>Comentário</value></data>
+  <data name="Meta_Cover" xml:space="preserve"><value>Capa</value></data>
+  <data name="Meta_Creator" xml:space="preserve"><value>Aplicativo de origem</value></data>
+  <data name="Meta_DateTaken" xml:space="preserve"><value>Data em que foi tirada</value></data>
+  <data name="Meta_Description" xml:space="preserve"><value>Descrição</value></data>
+  <data name="Meta_Genre" xml:space="preserve"><value>Gênero</value></data>
+  <data name="Meta_Keywords" xml:space="preserve"><value>Palavras-chave</value></data>
+  <data name="Meta_Latitude" xml:space="preserve"><value>Latitude</value></data>
+  <data name="Meta_Longitude" xml:space="preserve"><value>Longitude</value></data>
+  <data name="Meta_Subject" xml:space="preserve"><value>Assunto</value></data>
+  <data name="Meta_Title" xml:space="preserve"><value>Título</value></data>
+  <data name="Meta_Year" xml:space="preserve"><value>Ano / data</value></data>
+  <data name="Redact_Blur" xml:space="preserve"><value>Desfoque</value></data>
+  <data name="Redact_Pixelate" xml:space="preserve"><value>Pixelizar</value></data>
+  <data name="Redact_Solid" xml:space="preserve"><value>Tarja</value></data>
+  <data name="Region_Face" xml:space="preserve"><value>Rosto</value></data>
+  <data name="Region_Manual" xml:space="preserve"><value>Área marcada</value></data>
+  <data name="Region_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="Shape_Arrow" xml:space="preserve"><value>Seta</value></data>
+  <data name="Shape_Ellipse" xml:space="preserve"><value>Elipse</value></data>
+  <data name="Shape_Highlight" xml:space="preserve"><value>Marca-texto</value></data>
+  <data name="Shape_Line" xml:space="preserve"><value>Linha</value></data>
+  <data name="Shape_Number" xml:space="preserve"><value>Número</value></data>
+  <data name="Shape_Rectangle" xml:space="preserve"><value>Retângulo</value></data>
+  <data name="Shape_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="Tool_AddCuts" xml:space="preserve"><value>Marque pelo menos um corte</value></data>
+  <data name="Tool_Adjust" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Tool_AllPages" xml:space="preserve"><value>Todas as páginas</value></data>
+  <data name="Tool_AnnotateHint" xml:space="preserve"><value>Arraste na imagem para desenhar. Texto e número: clique onde quer colocar. Ctrl+Z desfaz.</value></data>
+  <data name="Tool_AreasSelected" xml:space="preserve"><value>{0} área(s) selecionada(s)</value></data>
+  <data name="Tool_Aspect" xml:space="preserve"><value>Proporção</value></data>
+  <data name="Tool_AudioBitrateHint" xml:space="preserve"><value>128 kbps é bom para música; 64–96 kbps bastam para voz.</value></data>
+  <data name="Tool_Automatic" xml:space="preserve"><value>Automática</value></data>
+  <data name="Tool_Backdrop" xml:space="preserve"><value>Fundo</value></data>
+  <data name="Tool_Balanced" xml:space="preserve"><value>Equilibrada</value></data>
+  <data name="Tool_BeepHint" xml:space="preserve"><value>Escolha o trecho com as alças da linha do tempo e toque em “Bipar trecho” (ou B). Repita para outros trechos.</value></data>
+  <data name="Tool_BeepRange" xml:space="preserve"><value>Bipar trecho</value></data>
+  <data name="Tool_BeforeAfter" xml:space="preserve"><value>Mostrar antes e depois</value></data>
+  <data name="Tool_BlackBackdrop" xml:space="preserve"><value>Fundo preto</value></data>
+  <data name="Tool_ChooseImage" xml:space="preserve"><value>Escolher imagem…</value></data>
+  <data name="Tool_Clear" xml:space="preserve"><value>Limpar</value></data>
+  <data name="Tool_Color" xml:space="preserve"><value>Cor</value></data>
+  <data name="Tool_Compare" xml:space="preserve"><value>Comparar</value></data>
+  <data name="Tool_Contrast" xml:space="preserve"><value>Contraste</value></data>
+  <data name="Tool_Corners" xml:space="preserve"><value>Cantos arredondados</value></data>
+  <data name="Tool_Cover" xml:space="preserve"><value>Cobrir com</value></data>
+  <data name="Tool_CoverFilter" xml:space="preserve"><value>Imagens JPEG ou PNG|*.jpg;*.jpeg;*.png</value></data>
+  <data name="Tool_CoverUnchanged" xml:space="preserve"><value>A capa atual é mantida.</value></data>
+  <data name="Tool_CropExactStatus" xml:space="preserve"><value>{0} × {1} px → {2} × {3} px</value></data>
+  <data name="Tool_CropHint" xml:space="preserve"><value>Arraste o retângulo ou os cantos para escolher a área.</value></data>
+  <data name="Tool_CropMultiHint" xml:space="preserve"><value>Com vários arquivos, cada um é recortado no centro com a proporção escolhida.</value></data>
+  <data name="Tool_CropVideoHint" xml:space="preserve"><value>Use a linha do tempo para ver outros momentos do vídeo; o recorte vale para o vídeo inteiro.</value></data>
+  <data name="Tool_Custom" xml:space="preserve"><value>Personalizado</value></data>
+  <data name="Tool_CutHere" xml:space="preserve"><value>Cortar aqui</value></data>
+  <data name="Tool_Cuts" xml:space="preserve"><value>Cortes</value></data>
+  <data name="Tool_Delete" xml:space="preserve"><value>Excluir</value></data>
+  <data name="Tool_Detect" xml:space="preserve"><value>Detectar</value></data>
+  <data name="Tool_DetectFaces" xml:space="preserve"><value>Rostos</value></data>
+  <data name="Tool_DetectFrameHint" xml:space="preserve"><value>A detecção usa o quadro mostrado agora.</value></data>
+  <data name="Tool_DetectText" xml:space="preserve"><value>Texto</value></data>
+  <data name="Tool_Detecting" xml:space="preserve"><value>Procurando…</value></data>
+  <data name="Tool_Divider" xml:space="preserve"><value>Divisória</value></data>
+  <data name="Tool_DrawSomething" xml:space="preserve"><value>Desenhe pelo menos uma anotação</value></data>
+  <data name="Tool_Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="Tool_EqualParts" xml:space="preserve"><value>Partes iguais</value></data>
+  <data name="Tool_ErrorEmptyCrop" xml:space="preserve"><value>A área de recorte está vazia</value></data>
+  <data name="Tool_ErrorTooSmall" xml:space="preserve"><value>O tamanho desejado é pequeno demais</value></data>
+  <data name="Tool_EstimateFormat" xml:space="preserve"><value>{0} → {1} ({2:+0;-0;0} %) · {3}</value></data>
+  <data name="Tool_EstimateSimple" xml:space="preserve"><value>{0} → ≈ {1}</value></data>
+  <data name="Tool_Estimating" xml:space="preserve"><value>Calculando o tamanho…</value></data>
+  <data name="Tool_ExactSize" xml:space="preserve"><value>Tamanho exato</value></data>
+  <data name="Tool_Exposure" xml:space="preserve"><value>Exposição</value></data>
+  <data name="Tool_Files" xml:space="preserve"><value>{0} arquivos</value></data>
+  <data name="Tool_Filters" xml:space="preserve"><value>Filtros</value></data>
+  <data name="Tool_Format" xml:space="preserve"><value>Formato</value></data>
+  <data name="Tool_FrameBack" xml:space="preserve"><value>Quadro anterior (←)</value></data>
+  <data name="Tool_FrameCurrent" xml:space="preserve"><value>Salva o quadro em {0}</value></data>
+  <data name="Tool_FrameForward" xml:space="preserve"><value>Próximo quadro (→)</value></data>
+  <data name="Tool_FrameHint" xml:space="preserve"><value>Sem marcas, salva o quadro mostrado. Marque vários (botão ou M) para salvar todos de uma vez.</value></data>
+  <data name="Tool_Frames" xml:space="preserve"><value>Quadros</value></data>
+  <data name="Tool_FramesCount" xml:space="preserve"><value>{0} quadro(s) marcado(s)</value></data>
+  <data name="Tool_GoTo" xml:space="preserve"><value>Ir para este ponto</value></data>
+  <data name="Tool_HasLocation" xml:space="preserve"><value>⚠ Esta foto guarda o lugar onde foi tirada.</value></data>
+  <data name="Tool_Height" xml:space="preserve"><value>Altura</value></data>
+  <data name="Tool_High" xml:space="preserve"><value>Alta</value></data>
+  <data name="Tool_ImageFilter" xml:space="preserve"><value>Imagens|*.jpg;*.jpeg;*.png;*.webp;*.heic;*.heif;*.avif;*.bmp;*.gif;*.tif;*.tiff</value></data>
+  <data name="Tool_JoinHint" xml:space="preserve"><value>Arraste para mudar a ordem. Vídeos iguais são unidos sem perda; os demais são convertidos.</value></data>
+  <data name="Tool_JoinSizesDiffer" xml:space="preserve"><value>Os vídeos têm tamanhos diferentes: todos se ajustam ao primeiro, com bordas se preciso.</value></data>
+  <data name="Tool_JoinStatus" xml:space="preserve"><value>{0} vídeos · {1} no total</value></data>
+  <data name="Tool_Keep" xml:space="preserve"><value>Manter</value></data>
+  <data name="Tool_Layout" xml:space="preserve"><value>Disposição</value></data>
+  <data name="Tool_LongSide" xml:space="preserve"><value>Lado maior</value></data>
+  <data name="Tool_LoudnessStatus" xml:space="preserve"><value>Volume atual {0:0.0} LUFS → alvo {1:0} LUFS ({2:+0.0;-0.0;0} dB)</value></data>
+  <data name="Tool_MarkAreas" xml:space="preserve"><value>Marque pelo menos uma área</value></data>
+  <data name="Tool_MarkFrame" xml:space="preserve"><value>Marcar quadro</value></data>
+  <data name="Tool_MarkRanges" xml:space="preserve"><value>Escolha pelo menos um trecho</value></data>
+  <data name="Tool_Measuring" xml:space="preserve"><value>Medindo o volume…</value></data>
+  <data name="Tool_MergeHint" xml:space="preserve"><value>Arraste para mudar a ordem; o primeiro da lista abre o PDF final.</value></data>
+  <data name="Tool_MergeStatus" xml:space="preserve"><value>{0} PDFs · {1} páginas</value></data>
+  <data name="Tool_MetadataImagePrivacy" xml:space="preserve"><value>Fotos podem guardar a câmera usada, a data e o lugar onde foram tiradas.</value></data>
+  <data name="Tool_MetadataMediaPrivacy" xml:space="preserve"><value>Vídeos e áudios podem guardar título, autor, datas e o aparelho usado.</value></data>
+  <data name="Tool_MetadataMultiHint" xml:space="preserve"><value>Remove os metadados de {0} arquivos (autor, datas, localização, programa usado…). O conteúdo continua igual.</value></data>
+  <data name="Tool_MetadataPdfPrivacy" xml:space="preserve"><value>PDFs podem guardar autor, assunto e o programa que os criou.</value></data>
+  <data name="Tool_Mode" xml:space="preserve"><value>Modo</value></data>
+  <data name="Tool_Mono" xml:space="preserve"><value>Converter para mono</value></data>
+  <data name="Tool_MonoHint" xml:space="preserve"><value>Mono reduz o tamanho pela metade com o mesmo kbps por canal; ideal para voz.</value></data>
+  <data name="Tool_MoveDown" xml:space="preserve"><value>Descer</value></data>
+  <data name="Tool_MoveUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="Tool_NoCutsYet" xml:space="preserve"><value>Nenhum corte ainda.</value></data>
+  <data name="Tool_NoFramesYet" xml:space="preserve"><value>Nenhum quadro marcado.</value></data>
+  <data name="Tool_NoPagesLeft" xml:space="preserve"><value>O PDF precisa de pelo menos uma página</value></data>
+  <data name="Tool_NoRangesYet" xml:space="preserve"><value>Nenhum trecho ainda.</value></data>
+  <data name="Tool_NormalizeHint" xml:space="preserve"><value>Deixa o volume percebido igual ao alvo sem distorcer (medição em duas passagens).</value></data>
+  <data name="Tool_NothingChanged" xml:space="preserve"><value>Nada foi alterado</value></data>
+  <data name="Tool_NothingFound" xml:space="preserve"><value>Nada encontrado neste quadro</value></data>
+  <data name="Tool_Order" xml:space="preserve"><value>Ordem</value></data>
+  <data name="Tool_OrganizeHint" xml:space="preserve"><value>Clique para selecionar (Ctrl/Shift para várias), arraste para reordenar. Atalhos: Delete exclui, R gira.</value></data>
+  <data name="Tool_OriginalSize" xml:space="preserve"><value>Tamanho original: {0}</value></data>
+  <data name="Tool_Padding" xml:space="preserve"><value>Margem</value></data>
+  <data name="Tool_PageCount" xml:space="preserve"><value>{0} página(s)</value></data>
+  <data name="Tool_PageOf" xml:space="preserve"><value>Página {0} de {1}</value></data>
+  <data name="Tool_PagesStatus" xml:space="preserve"><value>{0} páginas · {1} selecionada(s)</value></data>
+  <data name="Tool_Parts" xml:space="preserve"><value>Número de partes</value></data>
+  <data name="Tool_PartsCount" xml:space="preserve"><value>{0} partes</value></data>
+  <data name="Tool_PdfBalancedHint" xml:space="preserve"><value>Imagens até 1600 px, qualidade 70: bom para enviar por e-mail.</value></data>
+  <data name="Tool_PdfCompressHint" xml:space="preserve"><value>O texto continua nítido e selecionável; só as imagens são reduzidas.</value></data>
+  <data name="Tool_PdfHighHint" xml:space="preserve"><value>Imagens até 2400 px, qualidade 85: quase sem perda visível.</value></data>
+  <data name="Tool_PdfSmallHint" xml:space="preserve"><value>Imagens bem menores: o menor arquivo, para leitura na tela.</value></data>
+  <data name="Tool_Play" xml:space="preserve"><value>Tocar / pausar (Espaço)</value></data>
+  <data name="Tool_PlaybackUnavailable" xml:space="preserve"><value>Este formato não toca aqui; use os botões de quadro</value></data>
+  <data name="Tool_Preset" xml:space="preserve"><value>Qualidade</value></data>
+  <data name="Tool_PresetHint" xml:space="preserve"><value>Alta quase não muda a aparência; Pequena prioriza o tamanho.</value></data>
+  <data name="Tool_Quality" xml:space="preserve"><value>Qualidade</value></data>
+  <data name="Tool_RangeSummary" xml:space="preserve"><value>De {0} a {1} ({2})</value></data>
+  <data name="Tool_Ranges" xml:space="preserve"><value>Trechos</value></data>
+  <data name="Tool_RangesCount" xml:space="preserve"><value>{0} trecho(s)</value></data>
+  <data name="Tool_RedactHint" xml:space="preserve"><value>Clique numa área para ligar ou desligar; arraste para marcar outra; botão direito remove.</value></data>
+  <data name="Tool_RedactVideoHint" xml:space="preserve"><value>Arraste no quadro para marcar áreas. Elas valem para o trecho escolhido nas alças (o vídeo todo, por padrão). As áreas são fixas: para algo que se move, marque trechos curtos.</value></data>
+  <data name="Tool_Redo" xml:space="preserve"><value>Refazer</value></data>
+  <data name="Tool_Reduce" xml:space="preserve"><value>Reduzir</value></data>
+  <data name="Tool_Remove" xml:space="preserve"><value>Remover</value></data>
+  <data name="Tool_RemoveAllMetadata" xml:space="preserve"><value>Remover todos os metadados</value></data>
+  <data name="Tool_RemoveLocation" xml:space="preserve"><value>Remover localização</value></data>
+  <data name="Tool_RemoveSilence" xml:space="preserve"><value>Remover silêncio do início e do fim</value></data>
+  <data name="Tool_RemoveSilenceHint" xml:space="preserve"><value>Corta pausas mudas nas pontas do trecho escolhido.</value></data>
+  <data name="Tool_Reset" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="Tool_ResizeToo" xml:space="preserve"><value>Reduzir também as dimensões</value></data>
+  <data name="Tool_Resolution" xml:space="preserve"><value>Resolução máxima</value></data>
+  <data name="Tool_Reverse" xml:space="preserve"><value>Inverter ordem</value></data>
+  <data name="Tool_RotateLeft" xml:space="preserve"><value>Girar à esquerda</value></data>
+  <data name="Tool_RotateRight" xml:space="preserve"><value>Girar à direita</value></data>
+  <data name="Tool_Saturation" xml:space="preserve"><value>Saturação</value></data>
+  <data name="Tool_SelectAll" xml:space="preserve"><value>Selecionar tudo</value></data>
+  <data name="Tool_SelectedPages" xml:space="preserve"><value>Páginas selecionadas</value></data>
+  <data name="Tool_SetEnd" xml:space="preserve"><value>Fim aqui (O)</value></data>
+  <data name="Tool_SetStart" xml:space="preserve"><value>Início aqui (I)</value></data>
+  <data name="Tool_Shadow" xml:space="preserve"><value>Sombra</value></data>
+  <data name="Tool_Shape" xml:space="preserve"><value>Forma</value></data>
+  <data name="Tool_Sharpness" xml:space="preserve"><value>Nitidez</value></data>
+  <data name="Tool_Small" xml:space="preserve"><value>Pequena</value></data>
+  <data name="Tool_Spacing" xml:space="preserve"><value>Espaçamento</value></data>
+  <data name="Tool_Speed" xml:space="preserve"><value>Velocidade</value></data>
+  <data name="Tool_SpeedAudioHint" xml:space="preserve"><value>O som acompanha a velocidade sem ficar fino nem grosso.</value></data>
+  <data name="Tool_SpeedSame" xml:space="preserve"><value>Escolha uma velocidade diferente de 1×</value></data>
+  <data name="Tool_SpeedStatus" xml:space="preserve"><value>Duração nova: {0} (era {1})</value></data>
+  <data name="Tool_SplitEqually" xml:space="preserve"><value>Dividir em partes iguais</value></data>
+  <data name="Tool_SplitHint" xml:space="preserve"><value>Pare no ponto desejado e toque em “Cortar aqui” (ou C). Os cortes são exatos no quadro; as partes são recodificadas em alta qualidade.</value></data>
+  <data name="Tool_Target" xml:space="preserve"><value>Alvo</value></data>
+  <data name="Tool_TargetSize" xml:space="preserve"><value>Tamanho máximo</value></data>
+  <data name="Tool_Temperature" xml:space="preserve"><value>Temperatura</value></data>
+  <data name="Tool_TextToAdd" xml:space="preserve"><value>Texto a inserir</value></data>
+  <data name="Tool_Thickness" xml:space="preserve"><value>Espessura</value></data>
+  <data name="Tool_TrimHint" xml:space="preserve"><value>Arraste as alças ou use I e O no ponto atual. ← e → andam quadro a quadro; Espaço toca.</value></data>
+  <data name="Tool_TrimMoveHandles" xml:space="preserve"><value>Mova as alças para escolher o trecho</value></data>
+  <data name="Tool_Undo" xml:space="preserve"><value>Desfazer</value></data>
+  <data name="Tool_UpTo" xml:space="preserve"><value>Até</value></data>
+  <data name="Tool_UseExactSize" xml:space="preserve"><value>Usar tamanho exato</value></data>
+  <data name="Tool_VideoPresetHint" xml:space="preserve"><value>Alta mantém a resolução; Equilibrada limita a 1080p; Pequena a 720p.</value></data>
+  <data name="Tool_VideoPresetStatus" xml:space="preserve"><value>Original: {0}. O tamanho final depende do conteúdo do vídeo.</value></data>
+  <data name="Tool_VideoTargetHint" xml:space="preserve"><value>Feito em duas passagens para acertar o tamanho. Quanto menor o alvo, menor a qualidade.</value></data>
+  <data name="Tool_VideoTargetStatus" xml:space="preserve"><value>{0} → até {1} · vídeo a ≈ {2} kbps</value></data>
+  <data name="Tool_Vignette" xml:space="preserve"><value>Vinheta</value></data>
+  <data name="Tool_VisualizeStatus" xml:space="preserve"><value>Vídeo de {0}</value></data>
+  <data name="Tool_WaveColor" xml:space="preserve"><value>Cor da onda</value></data>
+  <data name="Tool_Width" xml:space="preserve"><value>Largura</value></data>
 </root>

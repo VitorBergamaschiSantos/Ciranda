@@ -152,7 +152,39 @@ public sealed class Office
         Excel,
     }
 
+    /// <summary>2 minutes plus 1 per 5 MB (capped at 15): small files that take longer have a hung instance.</summary>
+    public static TimeSpan TimeoutFor(string input)
+    {
+        double megabytes = File.Exists(input) ? new FileInfo(input).Length / (1024.0 * 1024) : 0;
+        return TimeSpan.FromSeconds(Math.Min(900, 120 + (megabytes / 5 * 60)));
+    }
+
+    /// <summary>
+    /// Runs <paramref name="work"/> against a fresh instance. An instance that stops responding is killed and the
+    /// work is retried once with a new one (a wedged Office instance is rare but does not recover on its own).
+    /// </summary>
     public async Task RunAsync(App app, Action<dynamic> work, TimeSpan timeout, string inputForErrors, CancellationToken ct)
+    {
+        try
+        {
+            await RunOnceAsync(app, work, timeout, inputForErrors, ct).ConfigureAwait(false);
+        }
+        catch (OfficeTimeoutException)
+        {
+            try
+            {
+                await RunOnceAsync(app, work, timeout, inputForErrors, ct).ConfigureAwait(false);
+            }
+            catch (OfficeTimeoutException ex)
+            {
+                throw new CirandaException(L.Format("Error_Timeout", $"Microsoft {app}"), ex.Message, inputForErrors, ex);
+            }
+        }
+    }
+
+    private sealed class OfficeTimeoutException(string message) : Exception(message);
+
+    private async Task RunOnceAsync(App app, Action<dynamic> work, TimeSpan timeout, string inputForErrors, CancellationToken ct)
     {
         var gate = Gates[app];
         await gate.WaitAsync(ct).ConfigureAwait(false);
@@ -162,6 +194,7 @@ public sealed class Office
             string progId = $"{app}.Application";
             var before = Process.GetProcessesByName(processName).Select(p => p.Id).ToHashSet();
             Exception? failure = null;
+            int instancePid = 0;
             var thread = new Thread(() =>
             {
                 dynamic? instance = null;
@@ -170,6 +203,7 @@ public sealed class Office
                 {
                     var type = Type.GetTypeFromProgID(progId) ?? throw new CirandaException(L.Format("Error_EngineMissing", $"Microsoft {app}"));
                     instance = Activator.CreateInstance(type)!;
+                    instancePid = InstanceProcessId(app, instance, processName, before);
                     Configure(app, instance);
                     work(instance);
                 }
@@ -192,7 +226,7 @@ public sealed class Office
                                 instance.Quit();
                             }
                         }
-                        catch (COMException)
+                        catch (Exception ex) when (ex is COMException or InvalidComObjectException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
                         {
                         }
 
@@ -209,23 +243,18 @@ public sealed class Office
             bool cancelled = ct.IsCancellationRequested;
             if (!finished || cancelled)
             {
-                foreach (var p in Process.GetProcessesByName(processName).Where(p => !before.Contains(p.Id)))
-                {
-                    try
-                    {
-                        p.Kill();
-                    }
-                    catch (InvalidOperationException)
-                    {
-                    }
-                }
-
+                KillInstance(instancePid, processName, before);
                 ct.ThrowIfCancellationRequested();
-                throw new CirandaException(L.Format("Error_Timeout", $"Microsoft {app}"));
+                throw new OfficeTimeoutException($"Microsoft {app} did not finish within {timeout.TotalSeconds:0} s.");
             }
 
-            // Make sure the instance really exited (Quit is asynchronous for PowerPoint/Excel).
-            await WaitForExitAsync(processName, before).ConfigureAwait(false);
+            // Quit is asynchronous for PowerPoint/Excel. An instance that lingers could be reused by the next
+            // CoCreateInstance while it shuts down (and hang it), so it is ended if it does not exit on its own.
+            if (!await WaitForExitAsync(instancePid, processName, before).ConfigureAwait(false))
+            {
+                KillInstance(instancePid, processName, before);
+            }
+
             if (failure is not null)
             {
                 if (failure is CirandaException)
@@ -245,6 +274,67 @@ public sealed class Office
             gate.Release();
         }
     }
+
+    /// <summary>
+    /// The process behind the automation instance: from its main window handle (Excel, PowerPoint), else the
+    /// hidden process of that application started since the job began (Word). 0 when unknown.
+    /// </summary>
+    private static int InstanceProcessId(App app, dynamic instance, string processName, HashSet<int> before)
+    {
+        try
+        {
+            long hwnd = app switch
+            {
+                App.Excel => (long)instance.Hwnd,
+                App.PowerPoint => (long)instance.HWND,
+                _ => 0,
+            };
+            if (hwnd != 0 && GetWindowThreadProcessId((IntPtr)hwnd, out uint pid) != 0 && pid != 0)
+            {
+                return (int)pid;
+            }
+        }
+        catch (Exception ex) when (ex is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or MissingMemberException)
+        {
+            // PowerPoint has no HWND while hidden; fall back to the process scan.
+        }
+
+        return NewHiddenProcesses(processName, before).Select(p => p.Id).FirstOrDefault();
+    }
+
+    /// <summary>Processes of the application started during the job that show no window (automation instances, never the user's).</summary>
+    private static List<Process> NewHiddenProcesses(string processName, HashSet<int> before) =>
+        Process.GetProcessesByName(processName).Where(p => !before.Contains(p.Id) && p.MainWindowHandle == IntPtr.Zero).ToList();
+
+    private static void KillInstance(int pid, string processName, HashSet<int> before)
+    {
+        var targets = NewHiddenProcesses(processName, before);
+        if (pid != 0)
+        {
+            try
+            {
+                targets.Add(Process.GetProcessById(pid));
+            }
+            catch (ArgumentException)
+            {
+                // Already gone.
+            }
+        }
+
+        foreach (var p in targets.DistinctBy(p => p.Id))
+        {
+            try
+            {
+                p.Kill();
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+            }
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
     private static void Configure(App app, dynamic instance)
     {
@@ -275,12 +365,34 @@ public sealed class Office
         }
     }
 
-    private static async Task WaitForExitAsync(string processName, HashSet<int> before)
+    /// <summary>True when the job's instance has exited (within 15 s).</summary>
+    private static async Task<bool> WaitForExitAsync(int pid, string processName, HashSet<int> before)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(10);
-        while (DateTime.UtcNow < deadline && Process.GetProcessesByName(processName).Any(p => !before.Contains(p.Id)))
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (DateTime.UtcNow < deadline)
         {
+            bool alive = pid != 0 ? IsRunning(pid) : NewHiddenProcesses(processName, before).Count > 0;
+            if (!alive)
+            {
+                return true;
+            }
+
             await Task.Delay(100).ConfigureAwait(false);
+        }
+
+        return false;
+    }
+
+    private static bool IsRunning(int pid)
+    {
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            return !p.HasExited;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return false;
         }
     }
 
@@ -315,7 +427,7 @@ public sealed class Office
             doc.Close(SaveChanges: 0);
             Marshal.FinalReleaseComObject(doc);
         }
-    }, TimeSpan.FromMinutes(5), input, ct);
+    }, TimeoutFor(input), input, ct);
 
     // ------------------------------------------------------------ PowerPoint
     public Task PowerPointToPdfAsync(string input, string output, CancellationToken ct) => RunAsync(App.PowerPoint, ppt =>
@@ -330,7 +442,7 @@ public sealed class Office
             pres.Close();
             Marshal.FinalReleaseComObject(pres);
         }
-    }, TimeSpan.FromMinutes(5), input, ct);
+    }, TimeoutFor(input), input, ct);
 
     /// <summary>Exports every slide as an image at 1920 px wide; returns the files in order.</summary>
     public async Task<IReadOnlyList<string>> PowerPointToImagesAsync(string input, string folder, string format, CancellationToken ct)
@@ -358,7 +470,7 @@ public sealed class Office
                 pres.Close();
                 Marshal.FinalReleaseComObject(pres);
             }
-        }, TimeSpan.FromMinutes(5), input, ct).ConfigureAwait(false);
+        }, TimeoutFor(input), input, ct).ConfigureAwait(false);
         return files;
     }
 
@@ -383,12 +495,12 @@ public sealed class Office
             book.Close(SaveChanges: false);
             Marshal.FinalReleaseComObject(book);
         }
-    }, TimeSpan.FromMinutes(5), input, ct);
+    }, TimeoutFor(input), input, ct);
 }
 
 /// <summary>
 /// OLE message filter for the Office STA threads: when Office answers "busy" (RPC_E_CALL_REJECTED /
-/// SERVERCALL_RETRYLATER, typical while it starts or saves), the call is retried every 150 ms for up to a minute
+/// SERVERCALL_RETRYLATER, typical while it starts or saves), the call is retried every 150 ms for up to four minutes
 /// instead of failing.
 /// </summary>
 [ComVisible(true)]
@@ -420,7 +532,7 @@ internal sealed class ComMessageFilter : ComMessageFilter.IOleMessageFilter
     int IOleMessageFilter.HandleInComingCall(int dwCallType, IntPtr hTaskCaller, int dwTickCount, IntPtr lpInterfaceInfo) => ServerCallIsHandled;
 
     int IOleMessageFilter.RetryRejectedCall(IntPtr hTaskCallee, int dwTickCount, int dwRejectType) =>
-        dwRejectType == ServerCallRetryLater && dwTickCount < 60_000 ? 150 : -1;
+        dwRejectType == ServerCallRetryLater && dwTickCount < 240_000 ? 150 : -1;
 
     int IOleMessageFilter.MessagePending(IntPtr hTaskCallee, int dwTickCount, int dwPendingType) => PendingMsgWaitDefProcess;
 

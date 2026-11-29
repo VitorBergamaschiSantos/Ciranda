@@ -147,6 +147,12 @@ public static partial class SampleFiles
                 return true;
 
             // ------------------------------------------------------------ media
+            case "padded.wav":
+                return Ffmpeg(path,
+                    ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=1", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=1",
+                     "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=1",
+                     "-filter_complex", "[1:a]aformat=channel_layouts=stereo[s];[0:a][s][2:a]concat=n=3:v=0:a=1[out]", "-map", "[out]"],
+                    ["-c:a", "pcm_s16le"]);
             case "long.mp4":
                 return Ffmpeg(path,
                     ["-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=40", "-f", "lavfi", "-i", "sine=frequency=330:duration=40", "-shortest", "-pix_fmt", "yuv420p"],

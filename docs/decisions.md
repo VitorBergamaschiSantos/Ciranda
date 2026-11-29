@@ -128,3 +128,44 @@ pair through Word/PowerPoint/Excel. The LibreOffice adapter (`soffice --headless
 profile per run) compiles and follows the documented CLI, but has no automated run here. Fallbacks that need
 neither Office nor LibreOffice (Pandoc + WebView2 for DOCX/ODT/RTF, ClosedXML/ExcelDataReader + WebView2 for
 spreadsheets) are covered by `DocumentTests` with Office forced "missing".
+
+## D24 — Tool windows are code-built WPF-UI windows around an editor
+Each Window-mode tool is an `IToolEditor` (preview, options, status, validation, options record, memento) hosted
+by one `ToolWindow`. Editors build their option panels with small helpers (`Ui.*`) instead of XAML per tool:
+22 editor classes serve the 29 (category, tool) pairs with the same spacing and controls, and the options record is exactly what the runner
+executes. The last choice is a small memento record stored in `settings.json` under `ToolMemory["cat/tool"]`;
+file-specific state (drawn annotations, crop rectangles, marks) is deliberately not remembered.
+
+## D25 — Previews run the real engine
+Size estimates (Compress image), edits, backgrounds, collages and the Visualize frame are produced by the same
+code the runner uses (Magick.NET effects, `ImageToolRunner.CompressBytes`, the Visualize filter graph at ¼
+size), so what the window shows is what is saved. Video frames in Trim/Crop/Redact/Split come from FFmpeg at the
+exact timestamp; playback uses MediaElement only as a convenience (formats it cannot open disable Play).
+
+## D26 — Video redaction areas are fixed rectangles per time range
+Areas do not track motion. New areas cover the range selected on the timeline (the whole video by default);
+for a moving subject the user marks short consecutive ranges. Face/text detection runs on the frame shown.
+Object tracking (e.g. OpenCV trackers) would add a large native dependency for a niche case.
+
+## D27 — Crop of a single file keeps the user's rectangle in every mode
+With one file, "aspect" and "exact size" crop the rectangle the user positioned (exact size then scales it);
+with a selection, each file is cropped around its centre. Video crops are rounded down to even dimensions
+(4:2:0 encoders require it) and exact sizes to the next even number.
+
+## D28 — Metadata editing writes only changed fields
+The window pre-fills current values (EXIF, ffprobe container tags, PDF Info) and sends only the fields the user
+changed ("" clears a field). Latitude/longitude travel together. A multi-selection offers only "remove all".
+
+## D29 — Office instances are tracked by process and always end with the job
+A full test run left hidden EXCEL.EXE instances behind: `Quit` is asynchronous, an instance that did not exit
+within the wait was abandoned, and the next `CoCreateInstance` could attach to it while it shut down (that job
+then hung until its timeout). Each job now records its instance's process (from `Application.Hwnd` for Excel and
+PowerPoint; for Word, the hidden WINWORD started during the job) and kills it if it is still running 15 s after
+`Quit`, on timeout or on cancellation. Only windowless processes started during the job are ever touched, never
+an Office window the user opened. The OLE message filter now retries "busy" rejections for up to four minutes
+(was one): under heavy load Excel's PDF export kept rejecting calls for more than a minute, and retrying a busy
+server is harmless while the job timeout still bounds the wait.
+Office jobs time out after 2 minutes plus 1 per 5 MB of input (was a flat 5 minutes) and a timed-out job is
+retried once with a fresh instance. In full test runs (FFmpeg-heavy tests and the App tests in parallel) an
+Excel instance occasionally stopped answering on a tiny workbook that converts in 3 s alone; the retry recovers
+in about two minutes instead of failing after five.

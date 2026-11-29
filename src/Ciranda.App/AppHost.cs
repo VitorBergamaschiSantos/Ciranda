@@ -59,6 +59,9 @@ public static class AppHost
         // Interaction
         services.AddSingleton<AutomationChannel>();
         services.AddSingleton<LowLevelInputHook>();
+        services.AddSingleton<JobLauncher>();
+        services.AddSingleton(_ => Tools.ToolEditors.CreateRegistry());
+        services.AddSingleton<ISliceHandler, Tools.ToolWindowHandler>();
         services.AddSingleton<SliceExecutor>();
         services.AddSingleton<SliceSupport>();
         services.AddSingleton<WheelController>();

@@ -9,8 +9,8 @@ Atualizado a cada etapa. Usado para retomar o trabalho exatamente de onde parou.
 | 3 | Roda final (neumórfico + vidro), molas, HUD, fps | ✅ concluído | (ver git log) |
 | 4 | Imagens/áudio/vídeo/legendas/compactados + matriz | ✅ concluído | (ver git log) |
 | 5 | PDF/Documentos/Apresentações/Planilhas/EPUB + matriz | ✅ concluído (página "Mecanismos" vai com as Configurações no Marco 8) | (ver git log) |
-| 6 | Ferramentas com janela | 🔄 em andamento | |
-| 7 | Ações de arquivo + prateleira | ⏳ | |
+| 6 | Ferramentas com janela | ✅ concluído (29 janelas, 543 testes, DragHarness 10/10) | (ver git log) |
+| 7 | Ações de arquivo + prateleira | 🔄 em andamento | |
 | 8 | Bandeja, Configurações, 1ª execução, pt-BR/en, notificações | ⏳ | |
 | 9 | Empacotamento (self-contained, instalador, README) | ⏳ | |
 
@@ -25,7 +25,8 @@ Atualizado a cada etapa. Usado para retomar o trabalho exatamente de onde parou.
 - Encerrar instâncias de `Ciranda.exe` antes de compilar (o executável fica travado).
 
 ## Próximo passo
-Marco 6: janelas WPF-UI das ferramentas (prévia ao vivo, Salvar/Cancelar, Enter/Esc, última escolha lembrada)
-e os executores de cada ferramenta com testes (caso feliz + borda). Ordem: Comprimir (imagem/vídeo/áudio/PDF),
-Metadados, Aparar, Recortar, Velocidade, Quadro, Dividir vídeo, Normalizar, Visualizar, Bipe, Editar, Anotar,
-Fundo, Ocultar (imagem/vídeo), Organizar PDF, Mesclar PDFs, Colagem, Juntar vídeos.
+Marco 7: ações de arquivo (Alt): Compartilhar (DataTransferManagerInterop), Flutuar (prateleira com arrastar
+para fora/para dentro e encaixe na borda), Copiar (FileDrop + Preferred DropEffect), Mover (pastas recentes,
+conflitos "nome (2)", cópia+exclusão entre volumes), Copiar caminho, Terminal (wt -d → PowerShell). Rascunhos
+em `src/Ciranda.App/Actions`, `src/Ciranda.Engines/Actions/FileMover.cs`, `src/Ciranda.Interop/Shell`.
+Cenários novos no DragHarness: Ctrl→COMPRIMIR num PDF abre a janela e Enter salva; Alt→FLUTUAR.

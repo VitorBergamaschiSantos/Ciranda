@@ -30,12 +30,16 @@ public sealed class EngineSet
             new SpreadsheetConverter(Documents),
             new EpubConverter(Documents),
         ];
+        MediaTools = new MediaToolRunner(Ffmpeg);
         Tools =
         [
             new MediaDirectTools(Ffmpeg),
             new ArchiveExtractTool(),
             new CreatePdfTool(),
             new PdfSplitTool(),
+            new ImageToolRunner(),
+            MediaTools,
+            new PdfToolRunner(locator),
         ];
     }
 
@@ -44,6 +48,9 @@ public sealed class EngineSet
     public Ffmpeg Ffmpeg { get; }
 
     public DocumentServices Documents { get; }
+
+    /// <summary>Also used directly by the tool windows (frame previews).</summary>
+    public MediaToolRunner MediaTools { get; }
 
     public IReadOnlyList<IConverter> Converters { get; }
 
