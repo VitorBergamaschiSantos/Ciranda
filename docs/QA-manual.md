@@ -72,3 +72,21 @@ release; record date, build and result next to each item.
       a move to another drive shows progress in the HUD and the source disappears only at the end.
 - [ ] Copy path: one full path per line in Notepad.
 - [ ] Terminal: opens Windows Terminal in the folder (or the file's folder); without it, PowerShell.
+
+## Tray, Settings, first run (milestone 8)
+- [ ] Tray menu: Abrir arquivo… (wheel centred on the monitor, keyboard works), Pausar atalhos (checked state,
+      tooltip changes, taps do nothing), Prateleira, Configurações, Sair; left click opens Settings.
+- [ ] Launching Ciranda again brings Settings forward; `Ciranda.exe --settings` too.
+- [ ] Settings pages: every change applies at once (theme live; wheel style/size/accent on the next wheel and in
+      the preview; output folder; naming; terminal; qualities); duplicate wheel keys are refused with a message;
+      the shortcut recorder refuses gestures used by other apps; language → "Reiniciar agora" restarts in it.
+- [ ] Mecanismos lists every engine with state, version/path; missing ones show "Como instalar".
+- [ ] Formatos: one expander per category generated from the catalog.
+- [ ] Sobre: version, logs/settings folders, third-party licenses text.
+- [ ] First run (delete `FirstRunCompleted` from settings.json): the tutorial opens; dragging the sample and
+      tapping Shift/Ctrl/Alt ticks each step; Skip/Finish never show it again; Settings → Ver de novo.
+- [ ] Global shortcut with files selected in Explorer (and on the desktop): the focused wheel opens at the
+      cursor; arrows, Enter, 1–9, Tab, Esc; a click outside closes; nothing selected → "Selecione arquivos…".
+- [ ] Settings → "Abrir na Ciranda" on: right-click a file (Windows 11: Mostrar mais opções) → the wheel opens;
+      with several files selected, one wheel for all; off removes the entry.
+- [ ] "Iniciar com o Windows" on/off adds/removes the Run entry (check Task Manager → Startup apps).

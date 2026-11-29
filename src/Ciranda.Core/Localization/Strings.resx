@@ -172,7 +172,7 @@
   <data name="Error_Impossible" xml:space="preserve"><value>Não é possível atingir esse tamanho mantendo uma qualidade aceitável. O menor resultado possível tem {0}.</value></data>
   <data name="Note_LayoutMayChange" xml:space="preserve"><value>O layout pode mudar: parágrafos, títulos e tabelas foram reconstruídos a partir do PDF.</value></data>
   <data name="Note_OcrUsed" xml:space="preserve"><value>Algumas páginas eram imagens e foram lidas com OCR; confira o texto.</value></data>
-  <data name="Note_OcrMissing" xml:space="preserve"><value>Algumas páginas são imagens e não há OCR disponível; o texto delas não foi extraído.</value></data>
+  <data name="Note_OcrMissing" xml:space="preserve"><value>Algumas páginas são imagens e não há OCR disponível; o texto delas não foi extraído. Para ler texto em imagens, adicione um idioma com “Reconhecimento óptico de caracteres” em Configurações do Windows → Hora e idioma → Idioma e região.</value></data>
   <data name="Note_AlreadyOptimized" xml:space="preserve"><value>O arquivo já estava otimizado; a versão nova ficou com tamanho parecido.</value></data>
   <data name="Note_ReadOnlyFallback" xml:space="preserve"><value>A pasta original não permite gravação; o resultado foi salvo em {0}.</value></data>
   <data name="Error_InUse" xml:space="preserve"><value>“{0}” está em uso por outro programa. Feche-o e tente de novo.</value></data>

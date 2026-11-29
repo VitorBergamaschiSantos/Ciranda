@@ -46,7 +46,23 @@ public static class WheelPreview
         }
     }
 
+    /// <summary>One wheel (Convert, a photo) for the Appearance settings page.</summary>
+    public static BitmapSource RenderOne(WheelStyle style, bool dark, Color accent, WheelSize size)
+    {
+        var model = WheelBuilder.Build(WheelKind.Convert, [FileClassifier.Classify("foto.jpg", false)], new AllAvailable());
+        return RenderBitmap(model, WheelMetrics.For(size), WheelPalette.For(style, dark, accent), 1);
+    }
+
     private static void Render(WheelModel model, WheelMetrics metrics, WheelPalette palette, int selected, string file)
+    {
+        var bitmap = RenderBitmap(model, metrics, palette, selected);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(file);
+        encoder.Save(stream);
+    }
+
+    private static BitmapSource RenderBitmap(WheelModel model, WheelMetrics metrics, WheelPalette palette, int selected)
     {
         const double scale = 1.5;
         var wallpaper = Wallpaper(metrics.WindowWidth, metrics.WindowHeight, palette.Dark);
@@ -66,10 +82,8 @@ public static class WheelPreview
         grid.Children.Add(view);
         var bitmap = Snapshot(grid, metrics.WindowWidth, metrics.WindowHeight, scale);
         view.Stop();
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var stream = File.Create(file);
-        encoder.Save(stream);
+        bitmap.Freeze();
+        return bitmap;
     }
 
     private static BitmapSource Snapshot(FrameworkElement element, double width, double height, double scale)

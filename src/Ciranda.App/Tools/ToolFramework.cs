@@ -189,7 +189,7 @@ public sealed class ToolWindow : FluentWindow
         ExtendsContentIntoTitleBar = true;
         WindowCornerPreference = WindowCornerPreference.Round;
         WindowStartupLocation = WindowStartupLocation.Manual;
-        Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/ciranda.ico"));
+        Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Ciranda;component/Assets/ciranda.ico"));
 
         _save = new Button { Content = UiText.Get("Common_Save"), Appearance = ControlAppearance.Primary, MinWidth = 110, IsDefault = false };
         var cancel = new Button { Content = UiText.Get("Common_Cancel"), MinWidth = 110, Margin = new Thickness(8, 0, 0, 0) };

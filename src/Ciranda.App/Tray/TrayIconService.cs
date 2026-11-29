@@ -48,7 +48,7 @@ public sealed class TrayIconService : IDisposable
         _icon = new TaskbarIcon
         {
             ToolTipText = UiText.Get("Tray_Tooltip"),
-            IconSource = new BitmapImage(new Uri("pack://application:,,,/Assets/ciranda.ico")),
+            IconSource = new BitmapImage(new Uri("pack://application:,,,/Ciranda;component/Assets/ciranda.ico")),
             ContextMenu = menu,
             MenuActivation = H.NotifyIcon.Core.PopupActivationMode.RightClick,
         };

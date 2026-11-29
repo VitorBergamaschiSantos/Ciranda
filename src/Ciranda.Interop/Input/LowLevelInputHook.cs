@@ -17,6 +17,21 @@ public enum HookEventKind
 
     /// <summary>Esc was pressed while the wheel is open (the key is NOT swallowed, so the drag source cancels too).</summary>
     Escape,
+
+    /// <summary>Focus mode: an arrow key. <see cref="HookEvent.X"/> is +1 (Right/Down) or −1 (Left/Up).</summary>
+    Navigate,
+
+    /// <summary>Focus mode: Enter or Space.</summary>
+    Confirm,
+
+    /// <summary>Focus mode: a digit 1–9 (<see cref="HookEvent.X"/> is the number).</summary>
+    Pick,
+
+    /// <summary>Focus mode: Tab (<see cref="HookEvent.X"/> is −1 with Shift held) cycles the wheels.</summary>
+    Cycle,
+
+    /// <summary>Focus mode: left button pressed at (X, Y).</summary>
+    Click,
 }
 
 /// <summary>An input event in physical screen coordinates.</summary>
@@ -52,6 +67,7 @@ public sealed unsafe class LowLevelInputHook : IDisposable
     private volatile int _tapTimeoutMs = 400;
     private volatile bool _paused;
     private volatile bool _wheelOpen;
+    private volatile bool _focusMode;
 
     // Hook-thread state.
     private bool _leftDown;
@@ -94,6 +110,16 @@ public sealed unsafe class LowLevelInputHook : IDisposable
     {
         get => _wheelOpen;
         set => _wheelOpen = value;
+    }
+
+    /// <summary>
+    /// The wheel was opened without a drag (global shortcut, "Abrir arquivo…", context menu): arrows, Enter,
+    /// Space, Esc, Tab and 1–9 go to the wheel (and are swallowed), and the wheel keys switch wheels.
+    /// </summary>
+    public bool FocusMode
+    {
+        get => _focusMode;
+        set => _focusMode = value;
     }
 
     public void Configure(HotkeyMap map, int tapTimeoutMs)
@@ -231,6 +257,11 @@ public sealed unsafe class LowLevelInputHook : IDisposable
     /// <summary>Returns true to swallow the key event.</summary>
     private bool HandleKey(int vk, bool isUp, uint time)
     {
+        if (_focusMode && FocusKey(vk, isUp))
+        {
+            return true;
+        }
+
         if (!isUp)
         {
             if (vk == HotkeyKeys.VK_ESCAPE && _wheelOpen)
@@ -260,7 +291,7 @@ public sealed unsafe class LowLevelInputHook : IDisposable
                 return true;
             }
 
-            if (_armed && _map.TryGet(vk, out var kind))
+            if ((_armed || _focusMode) && _map.TryGet(vk, out var kind))
             {
                 _pendingVk = vk;
                 _pendingKind = kind;
@@ -295,8 +326,52 @@ public sealed unsafe class LowLevelInputHook : IDisposable
         return false;
     }
 
+    /// <summary>Focus mode keys; returns true when the key belongs to the wheel.</summary>
+    private bool FocusKey(int vk, bool isUp)
+    {
+        const int VkTab = 0x09, VkReturn = 0x0D, VkSpace = 0x20, VkLeft = 0x25, VkUp = 0x26, VkRight = 0x27, VkDown = 0x28, Vk1 = 0x31, Vk9 = 0x39, VkNumpad1 = 0x61, VkNumpad9 = 0x69;
+        bool mine = vk is VkTab or VkReturn or VkSpace or VkLeft or VkUp or VkRight or VkDown or HotkeyKeys.VK_ESCAPE
+            or (>= Vk1 and <= Vk9) or (>= VkNumpad1 and <= VkNumpad9);
+        if (!mine || isUp)
+        {
+            return mine;
+        }
+
+        switch (vk)
+        {
+            case VkLeft or VkUp:
+                Post(HookEventKind.Navigate, default, -1, 0);
+                break;
+            case VkRight or VkDown:
+                Post(HookEventKind.Navigate, default, 1, 0);
+                break;
+            case VkReturn or VkSpace:
+                Post(HookEventKind.Confirm, default, 0, 0);
+                break;
+            case HotkeyKeys.VK_ESCAPE:
+                Post(HookEventKind.Escape, default, 0, 0);
+                break;
+            case VkTab:
+                Post(HookEventKind.Cycle, default, (GetAsyncKeyState(HotkeyKeys.VK_SHIFT) & 0x8000) != 0 ? -1 : 1, 0);
+                break;
+            case >= Vk1 and <= Vk9:
+                Post(HookEventKind.Pick, default, vk - Vk1 + 1, 0);
+                break;
+            default:
+                Post(HookEventKind.Pick, default, vk - VkNumpad1 + 1, 0);
+                break;
+        }
+
+        return true;
+    }
+
     private void HandleMouse(int message, int x, int y)
     {
+        if (_focusMode && message == WM_LBUTTONDOWN)
+        {
+            Post(HookEventKind.Click, default, x, y);
+        }
+
         switch (message)
         {
             case WM_LBUTTONDOWN:

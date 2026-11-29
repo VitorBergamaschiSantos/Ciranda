@@ -192,3 +192,34 @@ Recent destinations (up to 8) are offered first; keys 1–9 pick them.
 Windows Terminal (`wt -d`, with ";" escaped because wt treats it as a command separator) → PowerShell 7 →
 Windows PowerShell, or cmd when chosen. Arguments go through `ArgumentList`; PowerShell receives
 `Set-Location -LiteralPath '…'` with quotes doubled, so brackets, quotes and Unicode in folder names work.
+
+## D34 — Focus mode (wheel without a drag) reads the keyboard through the low-level hook
+The wheel window never takes activation (it must not steal focus during drags), so in focus mode — global
+shortcut, tray "Abrir arquivo…", "Abrir na Ciranda" — the keyboard hook captures and swallows arrows, Enter,
+Space, Esc, Tab and 1–9 while the wheel is open; the wheel keys switch wheels; the mouse still selects by angle
+(only after it moves, so it never fights the keyboard) and a click outside closes. Enter on a disabled slice opens
+the "Como instalar" page of the missing engine.
+
+## D35 — Windows integration is written only on an explicit choice
+"Iniciar com o Windows" (HKCU Run) and "Abrir na Ciranda" (HKCU\Software\Classes\*\shell and Directory\shell)
+are written when the user flips the switch in Settings or by the installer (milestone 9) — never just because
+the app ran, so development builds and test runs do not register themselves. The context-menu entry is a classic
+verb, which Windows 11 lists under "Mostrar mais opções"; the compact menu only shows packaged IExplorerCommand
+handlers (MSIX/sparse package), out of scope for a per-user installer. Explorer may launch one process per
+selected item: the running instance gathers `--open` paths for 350 ms and opens one wheel for all of them.
+
+## D36 — Global shortcut conflicts are reported once
+RegisterHotKey fails when another app owns the gesture (on the development machine Ctrl+Alt+Space is taken). The
+user gets one notification per gesture pointing to Settings → Shortcuts, where the recorder rejects taken
+gestures and explains why. Automation runs pass `--global-hotkey` (not saved) to use a free gesture.
+
+## D37 — Language changes need a restart
+Strings are resolved from .resx at startup (pt-BR / en / follow Windows). Switching live would require every open
+window to rebuild; instead Settings offers "Reiniciar agora", which starts a new instance with `--wait-pid` (it
+waits for the old one to release the single-instance mutex) and reopens Settings.
+
+## D38 — Tesseract is not bundled
+OCR uses Windows.Media.Ocr, present on every supported Windows; it needs the OCR language capability, which
+Windows installs with the display language (others via Settings → Time & language). A Tesseract fallback would
+add native binaries plus ~15–40 MB per language for a case Windows already covers; when no OCR language is
+available the job finishes with a note explaining how to add one.

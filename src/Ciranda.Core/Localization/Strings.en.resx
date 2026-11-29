@@ -147,7 +147,7 @@
   <data name="Error_Impossible" xml:space="preserve"><value>That size cannot be reached with acceptable quality. The smallest possible result is {0}.</value></data>
   <data name="Note_LayoutMayChange" xml:space="preserve"><value>The layout may change: paragraphs, headings and tables were rebuilt from the PDF.</value></data>
   <data name="Note_OcrUsed" xml:space="preserve"><value>Some pages were images and were read with OCR; please check the text.</value></data>
-  <data name="Note_OcrMissing" xml:space="preserve"><value>Some pages are images and no OCR is available; their text was not extracted.</value></data>
+  <data name="Note_OcrMissing" xml:space="preserve"><value>Some pages are images and no OCR is available, so their text was not extracted. To read text in images, add a language with “Optical character recognition” in Windows Settings → Time &amp; language → Language &amp; region.</value></data>
   <data name="Note_AlreadyOptimized" xml:space="preserve"><value>The file was already optimised; the new version has a similar size.</value></data>
   <data name="Note_ReadOnlyFallback" xml:space="preserve"><value>The original folder is read-only; the result was saved to {0}.</value></data>
   <data name="Error_InUse" xml:space="preserve"><value>“{0}” is in use by another program. Close it and try again.</value></data>

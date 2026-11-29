@@ -11,8 +11,8 @@ Atualizado a cada etapa. Usado para retomar o trabalho exatamente de onde parou.
 | 5 | PDF/Documentos/Apresentações/Planilhas/EPUB + matriz | ✅ concluído (página "Mecanismos" vai com as Configurações no Marco 8) | (ver git log) |
 | 6 | Ferramentas com janela | ✅ concluído (29 janelas, 543 testes, DragHarness 10/10) | (ver git log) |
 | 7 | Ações de arquivo + prateleira | ✅ concluído (559 testes, DragHarness 12/12) | (ver git log) |
-| 8 | Bandeja, Configurações, 1ª execução, pt-BR/en, notificações | 🔄 em andamento | |
-| 9 | Empacotamento (self-contained, instalador, README) | ⏳ | |
+| 8 | Bandeja, Configurações, 1ª execução, pt-BR/en, notificações | ✅ concluído (563 testes, DragHarness 15/15) | (ver git log) |
+| 9 | Empacotamento (self-contained, instalador, README) | 🔄 em andamento | |
 
 ## Pedidos do usuário além da especificação
 - 2026-11-28: além do estilo neumórfico, um estilo de roda **"vidro"** (Frutiger Aero / iOS recente:
@@ -25,9 +25,7 @@ Atualizado a cada etapa. Usado para retomar o trabalho exatamente de onde parou.
 - Encerrar instâncias de `Ciranda.exe` antes de compilar (o executável fica travado).
 
 ## Próximo passo
-Marco 8: menu da bandeja completo (Abrir arquivo…, Pausar atalhos, Prateleira, Configurações, Sair);
-Configurações (NavigationView: Geral, Atalhos, Aparência com estilo da roda, Saída, Qualidade, Mecanismos,
-Formatos, Sobre/licenças) — rascunho em `src/Ciranda.App/Settings/`; tutorial da 1ª execução; atalho global
-Ctrl+Alt+Espaço com a seleção do Explorer/área de trabalho e roda em modo foco (setas/Enter/Esc/Tab);
-"Abrir na Ciranda" no menu de contexto (`--open`, agregando várias chamadas); `--settings`; reinício para
-trocar o idioma. Registro (Run/menu) só ao ligar a opção ou pelo instalador.
+Marco 9: publicação self-contained win-x64 (e arm64 se as bibliotecas nativas permitirem), instalador por
+usuário (Inno Setup via pacote NuGet Tools.InnoSetup, sem instalar nada no sistema) com os mecanismos, atalho no
+Menu Iniciar, tarefas "Iniciar com o Windows" e "Abrir na Ciranda", desinstalação limpa (pergunta se remove as
+configurações) e README com imagens geradas por `--render-preview`.

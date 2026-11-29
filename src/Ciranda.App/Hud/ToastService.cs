@@ -42,7 +42,7 @@ public sealed class ToastService
             if (!File.Exists(icon))
             {
                 Directory.CreateDirectory(AppPaths.LocalData);
-                using var source = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/ciranda-64.png"))?.Stream;
+                using var source = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Ciranda;component/Assets/ciranda-64.png"))?.Stream;
                 if (source is not null)
                 {
                     using var target = File.Create(icon);
@@ -100,6 +100,26 @@ public sealed class ToastService
         catch (Exception ex) when (ex is COMException or ArgumentException or UriFormatException)
         {
             _logger.LogWarning(ex, "Could not show the toast for {Job}", job.Id);
+        }
+    }
+
+    /// <summary>A plain informational toast (unless notifications are off).</summary>
+    public void ShowInfo(string title, string body)
+    {
+        if (_notifier is null || _settings.Current.General.Notifications == NotificationMode.Never)
+        {
+            return;
+        }
+
+        try
+        {
+            var doc = new XmlDocument();
+            doc.LoadXml($"""<toast><visual><binding template="ToastGeneric"><text>{Escape(title)}</text><text>{Escape(body)}</text></binding></visual></toast>""");
+            _notifier.Show(new ToastNotification(doc));
+        }
+        catch (Exception ex) when (ex is COMException or ArgumentException)
+        {
+            _logger.LogWarning(ex, "Could not show an informational toast");
         }
     }
 

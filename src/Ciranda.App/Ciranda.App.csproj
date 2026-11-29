@@ -17,6 +17,7 @@
     <Resource Include="Assets\ciranda.ico" />
     <Resource Include="Assets\ciranda-*.png" />
     <Resource Include="Assets\Fonts\InterVariable.ttf" />
+    <None Include="..\..\docs\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ciranda.Core\Ciranda.Core.csproj" />

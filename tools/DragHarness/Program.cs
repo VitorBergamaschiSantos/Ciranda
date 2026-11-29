@@ -91,6 +91,9 @@ internal sealed class Harness
             ("convert-docx-to-pdf", DocxToPdf),
             ("ctrl-compress-pdf-window", CompressPdfWindow),
             ("alt-float-to-shelf", FloatToShelf),
+            ("global-hotkey-explorer-selection", GlobalHotkeyExplorer),
+            ("open-in-ciranda-command-line", OpenCommandLine),
+            ("second-launch-shows-settings", SecondLaunchSettings),
         };
         string? only = ArgValue("--only");
         var results = new List<ScenarioResult>();
@@ -326,6 +329,149 @@ internal sealed class Harness
         return $"shelf holds {shelf.GetProperty("count").GetInt32()} item(s)";
     }
 
+    /// <summary>
+    /// Ctrl+Alt+Espaço with a file selected in Explorer opens the focused wheel; → selects the first slice and
+    /// Enter converts. A second press and Esc closes it without doing anything.
+    /// </summary>
+    private async Task<string> GlobalHotkeyExplorer()
+    {
+        string jpg = Fixture("sample.jpg", "selecao.jpg");
+        // "/select," is unreliable on a folder created a moment ago, so open the folder and select the file through
+        // the shell view, which is the same state a user's click produces.
+        var explorer = Process.Start(new ProcessStartInfo("explorer.exe") { Arguments = $"\"{_workDir}\"", UseShellExecute = true });
+        explorer?.Dispose();
+        IntPtr window = IntPtr.Zero;
+        for (int i = 0; i < 40 && window == IntPtr.Zero; i++)
+        {
+            await Task.Delay(250);
+            window = Native.FindExplorer(Path.GetFileName(_workDir));
+        }
+
+        Expect(window != IntPtr.Zero, "the Explorer window should open");
+        try
+        {
+            int seen = 0;
+            for (int i = 0; i < 20 && seen != 1; i++)
+            {
+                await Task.Delay(300);
+                seen = SelectInExplorer(Path.GetFileName(_workDir), Path.GetFileName(jpg));
+            }
+
+            Expect(seen == 1, $"Explorer should show selecao.jpg selected (harness sees {seen})");
+            Native.Foreground(window);
+            await Task.Delay(400);
+            SendChord(0xA2, 0xA4, 0xA0, 0x7A); // the automation gesture: Ctrl+Alt+Shift+F11
+            var hotkey = await WaitFor("global-hotkey", 5000);
+            Expect(hotkey.GetProperty("count").GetInt32() == 1, $"the selection should have 1 item, got {hotkey.GetProperty("count")}");
+            var wheel = await WaitFor("wheel-shown", 5000);
+            Expect(wheel.GetProperty("kind").GetString() == "Convert", "the Convert wheel opens");
+            string first = wheel.GetProperty("slices")[0].GetString()!;
+            KeyPress(0x27); // →
+            var selection = await WaitFor("selection", 3000);
+            Expect(selection.GetProperty("id").GetString() == first, $"→ selects the first slice ({first})");
+            KeyPress(0x0D); // Enter
+            var job = await WaitFor("job-finished", 20000);
+            Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
+            string output = job.GetProperty("outputs")[0].GetString()!;
+            Expect(File.Exists(output), $"{output} should exist");
+
+            Native.Foreground(window);
+            await Task.Delay(300);
+            SendChord(0xA2, 0xA4, 0xA0, 0x7A);
+            await WaitFor("wheel-shown", 5000);
+            KeyPress(0x1B); // Esc
+            var cancel = await WaitFor("cancel", 3000);
+            Expect(cancel.GetProperty("reason").GetString() == "escape", "Esc closes the focused wheel");
+            return $"shortcut → wheel → → Enter → {Path.GetFileName(output)}; Esc closes";
+        }
+        finally
+        {
+            Native.Close(window);
+        }
+    }
+
+    /// <summary>"Abrir na Ciranda": a second launch with --open hands the file to the running instance.</summary>
+    private async Task<string> OpenCommandLine()
+    {
+        string png = Fixture("sample.png", "menu.png");
+        string exe = ArgValue("--ciranda") ?? FindCiranda();
+        using (var second = Process.Start(new ProcessStartInfo(exe) { ArgumentList = { "--open", png }, UseShellExecute = false }))
+        {
+            second!.WaitForExit(10000);
+            Expect(second.HasExited && second.ExitCode == 0, "the second launch should forward and exit");
+        }
+
+        var wheel = await WaitFor("wheel-shown", 5000);
+        Expect(wheel.GetProperty("kind").GetString() == "Convert", "the Convert wheel opens for the file");
+        KeyPress(0x1B);
+        var cancel = await WaitFor("cancel", 3000);
+        Expect(cancel.GetProperty("reason").GetString() == "escape", "Esc closes it");
+        return "second launch → focused wheel → Esc";
+    }
+
+    /// <summary>Opening Ciranda again brings the Settings forward.</summary>
+    private async Task<string> SecondLaunchSettings()
+    {
+        string exe = ArgValue("--ciranda") ?? FindCiranda();
+        using (var second = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false }))
+        {
+            second!.WaitForExit(10000);
+        }
+
+        var shown = await WaitFor("settings-shown", 8000);
+        string title = shown.GetProperty("title").GetString()!;
+        await Task.Delay(1500);
+        IntPtr window = Native.FindWindowByTitle(title);
+        Expect(window != IntPtr.Zero, $"a window titled \"{title}\" should be open");
+        Native.Close(window);
+        return $"\"{title}\" opened";
+    }
+
+    /// <summary>Selects <paramref name="fileName"/> in the Explorer window showing <paramref name="folderName"/>; returns the selection size.</summary>
+    private static int SelectInExplorer(string folderName, string fileName)
+    {
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
+        foreach (dynamic window in shell.Windows())
+        {
+            try
+            {
+                if ((string)window.LocationName != folderName)
+                {
+                    continue;
+                }
+
+                dynamic document = window.Document;
+                dynamic item = document.Folder.ParseName(fileName);
+                if (item is not null)
+                {
+                    document.SelectItem(item, 1 | 4 | 8 | 16); // select, deselect others, ensure visible, focus
+                }
+
+                return (int)document.SelectedItems().Count;
+            }
+            catch (Exception ex) when (ex is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            {
+            }
+        }
+
+        return -1;
+    }
+
+    private static void SendChord(params int[] keys)
+    {
+        foreach (int k in keys)
+        {
+            Native.Key(k, up: false);
+            Thread.Sleep(30);
+        }
+
+        foreach (int k in keys.Reverse())
+        {
+            Native.Key(k, up: true);
+            Thread.Sleep(20);
+        }
+    }
+
     /// <summary>Copies a generated test fixture (tests/fixtures-out) into the work dir.</summary>
     private string Fixture(string fixture, string name)
     {
@@ -438,7 +584,8 @@ internal sealed class Harness
         string pipe = $"Ciranda-Automation-{WindowsIdentity.GetCurrent().User?.Value}";
         string exe = ArgValue("--ciranda") ?? FindCiranda();
         Console.WriteLine($"Starting {exe} --automation");
-        _ciranda = Process.Start(new ProcessStartInfo(exe) { ArgumentList = { "--automation" }, UseShellExecute = false });
+        // Ctrl+Alt+Space may belong to another app on the test machine: use a free gesture (not saved).
+        _ciranda = Process.Start(new ProcessStartInfo(exe) { ArgumentList = { "--automation", "--global-hotkey", "Ctrl+Alt+Shift+F11" }, UseShellExecute = false });
         var deadline = DateTime.UtcNow.AddSeconds(20);
         while (DateTime.UtcNow < deadline)
         {
@@ -712,6 +859,67 @@ internal static class Native
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int index);
+
+    private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumProc callback, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int max);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr hwnd, System.Text.StringBuilder text, int max);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
+
+    private static IntPtr Find(Func<string, string, bool> match)
+    {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows((h, _) =>
+        {
+            if (!IsWindowVisible(h))
+            {
+                return true;
+            }
+
+            var cls = new System.Text.StringBuilder(256);
+            var text = new System.Text.StringBuilder(512);
+            GetClassName(h, cls, cls.Capacity);
+            GetWindowText(h, text, text.Capacity);
+            if (match(cls.ToString(), text.ToString()))
+            {
+                found = h;
+                return false;
+            }
+
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    /// <summary>The Explorer window showing the folder named <paramref name="folderName"/>.</summary>
+    public static IntPtr FindExplorer(string folderName) =>
+        Find((cls, title) => cls == "CabinetWClass" && title.StartsWith(folderName, StringComparison.OrdinalIgnoreCase));
+
+    public static IntPtr FindWindowByTitle(string title) => Find((_, t) => t == title);
+
+    public static void Foreground(IntPtr hwnd) => SetForegroundWindow(hwnd);
+
+    public static void Close(IntPtr hwnd)
+    {
+        if (hwnd != IntPtr.Zero)
+        {
+            PostMessage(hwnd, 0x0010, IntPtr.Zero, IntPtr.Zero); // WM_CLOSE
+        }
+    }
 
     public static void Key(int vk, bool up) =>
         SendInput(1, [new INPUT { type = 1, U = new InputUnion { ki = new KEYBDINPUT { wVk = (ushort)vk, dwFlags = up ? 2u : 0u } } }], Marshal.SizeOf<INPUT>());

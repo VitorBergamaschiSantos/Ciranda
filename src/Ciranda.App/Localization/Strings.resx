@@ -275,4 +275,149 @@
   <data name="Move_NoRecent" xml:space="preserve"><value>As pastas escolhidas aparecem aqui para a próxima vez.</value></data>
   <data name="Move_Browse" xml:space="preserve"><value>Escolher pasta…</value></data>
   <data name="Hud_Moved" xml:space="preserve"><value>Movido para {0}</value></data>
+  <data name="Tray_OpenFileTitle" xml:space="preserve"><value>Abrir na Ciranda</value></data>
+  <data name="Hotkey_NoSelection" xml:space="preserve"><value>Selecione arquivos no Explorer primeiro</value></data>
+  <data name="Hotkey_NothingToDo" xml:space="preserve"><value>Nada a fazer com esses itens</value></data>
+  <data name="Shell_OpenInCiranda" xml:space="preserve"><value>Abrir na Ciranda</value></data>
+  <data name="Category_Image" xml:space="preserve"><value>Imagens</value></data>
+  <data name="Category_Video" xml:space="preserve"><value>Vídeo</value></data>
+  <data name="Category_Audio" xml:space="preserve"><value>Áudio</value></data>
+  <data name="Category_Pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="Category_Document" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Category_Presentation" xml:space="preserve"><value>Apresentações</value></data>
+  <data name="Category_Spreadsheet" xml:space="preserve"><value>Planilhas</value></data>
+  <data name="Category_Epub" xml:space="preserve"><value>EPUB</value></data>
+  <data name="Category_Subtitle" xml:space="preserve"><value>Legendas</value></data>
+  <data name="Category_Archive" xml:space="preserve"><value>Arquivos compactados</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Configurações da Ciranda</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>Geral</value></data>
+  <data name="Settings_Shortcuts" xml:space="preserve"><value>Atalhos</value></data>
+  <data name="Settings_Appearance" xml:space="preserve"><value>Aparência</value></data>
+  <data name="Settings_Output" xml:space="preserve"><value>Saída</value></data>
+  <data name="Settings_Quality" xml:space="preserve"><value>Qualidade</value></data>
+  <data name="Settings_Engines" xml:space="preserve"><value>Mecanismos</value></data>
+  <data name="Settings_Formats" xml:space="preserve"><value>Formatos</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>Sobre e licenças</value></data>
+  <data name="Settings_RestartNow" xml:space="preserve"><value>Reiniciar agora</value></data>
+  <data name="Settings_StartWithWindows" xml:space="preserve"><value>Iniciar com o Windows</value></data>
+  <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>A Ciranda fica na bandeja, pronta para o próximo arrasto.</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Idioma das janelas, da roda e dos nomes dos arquivos gerados.</value></data>
+  <data name="Settings_LanguageSystem" xml:space="preserve"><value>Igual ao Windows</value></data>
+  <data name="Settings_LanguageRestart" xml:space="preserve"><value>O novo idioma vale depois de reiniciar a Ciranda.</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Settings_ThemeSystem" xml:space="preserve"><value>Igual ao Windows</value></data>
+  <data name="Settings_ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="Settings_ThemeDark" xml:space="preserve"><value>Escuro</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>Notificações</value></data>
+  <data name="Settings_NotificationsHint" xml:space="preserve"><value>Avisos do Windows quando uma tarefa termina.</value></data>
+  <data name="Settings_NotifyAlways" xml:space="preserve"><value>Sempre</value></data>
+  <data name="Settings_NotifyLong" xml:space="preserve"><value>Tarefas demoradas e erros</value></data>
+  <data name="Settings_NotifyNever" xml:space="preserve"><value>Nunca</value></data>
+  <data name="Settings_ContextMenu" xml:space="preserve"><value>“Abrir na Ciranda” no Explorer</value></data>
+  <data name="Settings_ContextMenuHint" xml:space="preserve"><value>Item no menu do botão direito (no Windows 11, em “Mostrar mais opções”).</value></data>
+  <data name="Settings_WarnElevated" xml:space="preserve"><value>Avisar quando rodar como administrador</value></data>
+  <data name="Settings_WarnElevatedHint" xml:space="preserve"><value>Como administrador, o Windows bloqueia arrastos vindos do Explorer.</value></data>
+  <data name="Settings_Tutorial" xml:space="preserve"><value>Tutorial</value></data>
+  <data name="Settings_TutorialHint" xml:space="preserve"><value>O passo a passo da primeira execução, com um arquivo de exemplo.</value></data>
+  <data name="Settings_ShowTutorial" xml:space="preserve"><value>Ver de novo</value></data>
+  <data name="Settings_TapHint" xml:space="preserve"><value>Toque a tecla (aperte e solte sozinha) enquanto arrasta um arquivo. As três rodas precisam de teclas diferentes.</value></data>
+  <data name="Settings_KeyConflict" xml:space="preserve"><value>{0} já abre outra roda. Escolha outra tecla.</value></data>
+  <data name="Settings_ConvertKey" xml:space="preserve"><value>Roda Converter</value></data>
+  <data name="Settings_ConvertKeyHint" xml:space="preserve"><value>Formatos de destino para o arquivo.</value></data>
+  <data name="Settings_ToolsKey" xml:space="preserve"><value>Roda Ferramentas</value></data>
+  <data name="Settings_ToolsKeyHint" xml:space="preserve"><value>Comprimir, aparar, recortar, organizar…</value></data>
+  <data name="Settings_ActionsKey" xml:space="preserve"><value>Roda Ações</value></data>
+  <data name="Settings_ActionsKeyHint" xml:space="preserve"><value>Compartilhar, flutuar, copiar, mover, caminho, terminal.</value></data>
+  <data name="Settings_TapTimeout" xml:space="preserve"><value>Duração máxima do toque</value></data>
+  <data name="Settings_TapTimeoutHint" xml:space="preserve"><value>Apertos mais longos contam como segurar a tecla (o Windows recebe normalmente).</value></data>
+  <data name="Settings_GlobalShortcut" xml:space="preserve"><value>Sem arrastar</value></data>
+  <data name="Settings_GlobalShortcutTitle" xml:space="preserve"><value>Atalho global</value></data>
+  <data name="Settings_GlobalShortcutHint" xml:space="preserve"><value>Abre a roda para os itens selecionados no Explorer ou na área de trabalho. Clique no campo e pressione a combinação.</value></data>
+  <data name="Settings_PressShortcut" xml:space="preserve"><value>Pressione a combinação…</value></data>
+  <data name="Settings_ShortcutNeedsModifier" xml:space="preserve"><value>Use Ctrl, Alt, Shift ou Win junto com a tecla.</value></data>
+  <data name="Settings_ShortcutInvalid" xml:space="preserve"><value>Combinação não reconhecida.</value></data>
+  <data name="Settings_ShortcutTaken" xml:space="preserve"><value>{0} já é usado por outro programa.</value></data>
+  <data name="Settings_Pause" xml:space="preserve"><value>Pausar atalhos</value></data>
+  <data name="Settings_PauseHint" xml:space="preserve"><value>Desliga as rodas até você ligar de novo (também pela bandeja).</value></data>
+  <data name="Settings_WheelStyle" xml:space="preserve"><value>Estilo da roda</value></data>
+  <data name="Settings_WheelStyleHint" xml:space="preserve"><value>Neumórfico: relevo suave. Vidro: translúcido, com brilho e desfoque do fundo.</value></data>
+  <data name="Settings_StyleNeumorphic" xml:space="preserve"><value>Neumórfico</value></data>
+  <data name="Settings_StyleGlass" xml:space="preserve"><value>Vidro</value></data>
+  <data name="Settings_WheelSize" xml:space="preserve"><value>Tamanho da roda</value></data>
+  <data name="Settings_SizeSmall" xml:space="preserve"><value>Pequena</value></data>
+  <data name="Settings_SizeMedium" xml:space="preserve"><value>Média</value></data>
+  <data name="Settings_SizeLarge" xml:space="preserve"><value>Grande</value></data>
+  <data name="Settings_Animations" xml:space="preserve"><value>Animações</value></data>
+  <data name="Settings_AnimationsHint" xml:space="preserve"><value>“Igual ao Windows” segue a opção “Mostrar animações”.</value></data>
+  <data name="Settings_AnimSystem" xml:space="preserve"><value>Igual ao Windows</value></data>
+  <data name="Settings_AnimFull" xml:space="preserve"><value>Completas</value></data>
+  <data name="Settings_AnimReduced" xml:space="preserve"><value>Só esmaecer</value></data>
+  <data name="Settings_Accent" xml:space="preserve"><value>Cor de destaque</value></data>
+  <data name="Settings_AccentSystem" xml:space="preserve"><value>Usar a cor do Windows</value></data>
+  <data name="Settings_AccentSystemHint" xml:space="preserve"><value>A fatia escolhida e os botões principais usam esta cor.</value></data>
+  <data name="Settings_AccentCustom" xml:space="preserve"><value>Cor personalizada</value></data>
+  <data name="Settings_OutputLocation" xml:space="preserve"><value>Onde salvar</value></data>
+  <data name="Settings_OutputLocationHint" xml:space="preserve"><value>O original nunca é alterado (exceto em “Mover”).</value></data>
+  <data name="Settings_NextToOriginal" xml:space="preserve"><value>Ao lado do original</value></data>
+  <data name="Settings_FixedFolder" xml:space="preserve"><value>Numa pasta fixa</value></data>
+  <data name="Settings_AskEveryTime" xml:space="preserve"><value>Perguntar sempre</value></data>
+  <data name="Settings_FixedFolderTitle" xml:space="preserve"><value>Pasta fixa</value></data>
+  <data name="Settings_FixedFolderHint" xml:space="preserve"><value>Usada quando “Onde salvar” é “Numa pasta fixa”.</value></data>
+  <data name="Settings_NoFolder" xml:space="preserve"><value>Nenhuma pasta escolhida</value></data>
+  <data name="Settings_Browse" xml:space="preserve"><value>Escolher…</value></data>
+  <data name="Settings_Naming" xml:space="preserve"><value>Quando o nome já existe</value></data>
+  <data name="Settings_NamingHint" xml:space="preserve"><value>Nada é sobrescrito: o novo arquivo ganha um nome livre.</value></data>
+  <data name="Settings_Terminal" xml:space="preserve"><value>Terminal preferido</value></data>
+  <data name="Settings_TerminalHint" xml:space="preserve"><value>Usado pela ação Terminal. Sem o Windows Terminal, abre o PowerShell.</value></data>
+  <data name="Settings_Cmd" xml:space="preserve"><value>Prompt de Comando</value></data>
+  <data name="Settings_Images" xml:space="preserve"><value>Imagens</value></data>
+  <data name="Settings_JpegQuality" xml:space="preserve"><value>Qualidade JPG</value></data>
+  <data name="Settings_WebpQuality" xml:space="preserve"><value>Qualidade WebP</value></data>
+  <data name="Settings_AvifQuality" xml:space="preserve"><value>Qualidade AVIF</value></data>
+  <data name="Settings_HeicQuality" xml:space="preserve"><value>Qualidade HEIC</value></data>
+  <data name="Settings_VideoAudio" xml:space="preserve"><value>Vídeo e áudio</value></data>
+  <data name="Settings_VideoCrf" xml:space="preserve"><value>Qualidade do vídeo</value></data>
+  <data name="Settings_VideoCrfHint" xml:space="preserve"><value>CRF menor = melhor e maior. 23 é o padrão equilibrado.</value></data>
+  <data name="Settings_AudioBitrate" xml:space="preserve"><value>Taxa do áudio</value></data>
+  <data name="Settings_Performance" xml:space="preserve"><value>Desempenho</value></data>
+  <data name="Settings_Parallel" xml:space="preserve"><value>Tarefas ao mesmo tempo</value></data>
+  <data name="Settings_ParallelHint" xml:space="preserve"><value>Vale a partir da próxima vez que a Ciranda abrir.</value></data>
+  <data name="Settings_ParallelAuto" xml:space="preserve"><value>Auto ({0})</value></data>
+  <data name="Settings_ArchiveLimit" xml:space="preserve"><value>Limite ao descompactar</value></data>
+  <data name="Settings_ArchiveLimitHint" xml:space="preserve"><value>Protege contra “zip bombs”: tamanho máximo descompactado.</value></data>
+  <data name="Settings_EnginesHint" xml:space="preserve"><value>Programas que fazem as conversões. Os que faltam deixam as fatias dependentes desabilitadas, com o motivo.</value></data>
+  <data name="Settings_CheckAgain" xml:space="preserve"><value>Verificar de novo</value></data>
+  <data name="Settings_HowToInstall" xml:space="preserve"><value>Como instalar</value></data>
+  <data name="Settings_EngineBuiltIn" xml:space="preserve"><value>Embutido</value></data>
+  <data name="Settings_EngineBundled" xml:space="preserve"><value>Incluído</value></data>
+  <data name="Settings_EngineSystem" xml:space="preserve"><value>Instalado</value></data>
+  <data name="Settings_EngineMissing" xml:space="preserve"><value>Ausente</value></data>
+  <data name="Settings_EngineUnsupported" xml:space="preserve"><value>Indisponível neste Windows</value></data>
+  <data name="Settings_FormatsHint" xml:space="preserve"><value>Gerado do catálogo da Ciranda: o mesmo que monta as rodas e os testes.</value></data>
+  <data name="Settings_Inputs" xml:space="preserve"><value>Abre</value></data>
+  <data name="Settings_ConvertTo" xml:space="preserve"><value>Converte para</value></data>
+  <data name="Settings_ToolsList" xml:space="preserve"><value>Ferramentas</value></data>
+  <data name="Settings_MultiTools" xml:space="preserve"><value>Vários arquivos</value></data>
+  <data name="Settings_AboutText" xml:space="preserve"><value>Converta, edite e mova arquivos sem cliques: arraste e toque uma tecla. Tudo offline, no seu computador.</value></data>
+  <data name="Settings_OpenLogs" xml:space="preserve"><value>Abrir pasta de logs</value></data>
+  <data name="Settings_OpenSettingsFolder" xml:space="preserve"><value>Abrir pasta das configurações</value></data>
+  <data name="Settings_Licenses" xml:space="preserve"><value>Licenças de terceiros</value></data>
+  <data name="Tutorial_Title" xml:space="preserve"><value>Bem-vindo à Ciranda</value></data>
+  <data name="Tutorial_Heading" xml:space="preserve"><value>Arraste e toque uma tecla</value></data>
+  <data name="Tutorial_Intro" xml:space="preserve"><value>A Ciranda converte e edita arquivos sem cliques. Experimente com o arquivo abaixo: arraste-o (pode ser para qualquer lugar) e, sem soltar o botão, toque uma tecla.</value></data>
+  <data name="Tutorial_DragMe" xml:space="preserve"><value>Arraste este arquivo</value></data>
+  <data name="Tutorial_Step1" xml:space="preserve"><value>Toque {0}: escolha um formato</value></data>
+  <data name="Tutorial_Step1Hint" xml:space="preserve"><value>Mova o cursor até um formato (ex.: JPG) e solte. O resultado aparece ao lado do original.</value></data>
+  <data name="Tutorial_Step2" xml:space="preserve"><value>Toque {0}: ferramentas</value></data>
+  <data name="Tutorial_Step2Hint" xml:space="preserve"><value>Comprimir, recortar, editar… Soltar no centro cancela.</value></data>
+  <data name="Tutorial_Step3" xml:space="preserve"><value>Toque {0}: ações</value></data>
+  <data name="Tutorial_Step3Hint" xml:space="preserve"><value>Compartilhar, guardar na prateleira, mover, abrir no terminal…</value></data>
+  <data name="Tutorial_Shortcut" xml:space="preserve"><value>Dica: {0} abre a roda para os arquivos selecionados no Explorer, sem arrastar.</value></data>
+  <data name="Tutorial_Skip" xml:space="preserve"><value>Pular</value></data>
+  <data name="Tutorial_Done" xml:space="preserve"><value>Concluir</value></data>
+  <data name="Tutorial_AllDone" xml:space="preserve"><value>Tudo certo!</value></data>
+  <data name="Tutorial_SampleName" xml:space="preserve"><value>exemplo.png</value></data>
+  <data name="Hotkey_TakenTitle" xml:space="preserve"><value>Atalho global indisponível</value></data>
+  <data name="Hotkey_TakenBody" xml:space="preserve"><value>{0} já é usado por outro programa. Escolha outro em Configurações → Atalhos.</value></data>
 </root>

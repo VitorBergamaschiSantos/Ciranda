@@ -74,6 +74,9 @@ public sealed class HotkeySettings
     public string GlobalHotkey { get; set; } = "Ctrl+Alt+Space";
 
     public bool Paused { get; set; }
+
+    /// <summary>The shortcut we already told the user is taken by another app (so the warning shows once).</summary>
+    public string? TakenWarningShownFor { get; set; }
 }
 
 public enum WheelSize

@@ -57,6 +57,9 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
     private bool _rendering;
     private int _closeGeneration;
     private readonly SliceGate _gate;
+    private bool _focus;
+    private IReadOnlyList<string> _focusPaths = [];
+    private (int X, int Y) _lastCursor;
 
     public WheelController(LowLevelInputHook hook, SettingsService settings, IEngineAvailability engines, SliceExecutor executor,
         SliceSupport support, AutomationChannel automation, ILoggerFactory loggerFactory)
@@ -96,6 +99,35 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
     public event Action<WheelModel>? WheelShown;
 
     public bool IsOpen => _phase == Phase.Open;
+
+    /// <summary>
+    /// Opens the wheel without a drag (global shortcut, tray "Abrir arquivo…", Explorer context menu). The wheel
+    /// then takes the keyboard: arrows choose, Enter/Space or 1–9 confirm, Tab or the wheel keys switch, Esc or a
+    /// click outside closes. Returns false when nothing applies to these items.
+    /// </summary>
+    public bool OpenFocused(IReadOnlyList<string> paths, WheelKind kind, (int X, int Y)? center = null)
+    {
+        if (_phase != Phase.Idle || paths.Count == 0 || _window is null)
+        {
+            return false;
+        }
+
+        _items = paths.Select(p => FileClassifier.Classify(p, Directory.Exists(p))).ToList();
+        var model = WheelBuilder.Build(kind, _items, _engines, _gate);
+        if (model.IsEmpty)
+        {
+            return false;
+        }
+
+        _focus = true;
+        _focusPaths = paths;
+        _tapClock.Restart();
+        _tapPoint = center ?? ScreenInfo.CursorPosition();
+        _lastCursor = ScreenInfo.CursorPosition();
+        _hook.FocusMode = true;
+        ShowWheel(model);
+        return true;
+    }
 
     /// <summary>Creates the catcher and the hidden wheel window and starts listening. Call on the UI thread.</summary>
     public void Start()
@@ -162,6 +194,100 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
             case HookEventKind.Escape when _phase == Phase.Open:
                 Close(confirmed: false, "escape");
                 break;
+            case HookEventKind.Navigate when _focus && _phase == Phase.Open:
+                MoveSelection(e.X);
+                break;
+            case HookEventKind.Confirm when _focus && _phase == Phase.Open:
+                ConfirmFocused(_selected);
+                break;
+            case HookEventKind.Pick when _focus && _phase == Phase.Open:
+                if (e.X - 1 < _model!.Slices.Count)
+                {
+                    SelectIndex(e.X - 1);
+                    ConfirmFocused(e.X - 1);
+                }
+
+                break;
+            case HookEventKind.Cycle when _focus && _phase == Phase.Open:
+                var kinds = new[] { WheelKind.Convert, WheelKind.Tools, WheelKind.Actions };
+                for (int step = 1; step < kinds.Length; step++)
+                {
+                    var next = kinds[(Array.IndexOf(kinds, _model!.Kind) + (step * e.X) + (kinds.Length * 2)) % kinds.Length];
+                    if (!WheelBuilder.Build(next, _items, _engines, _gate).IsEmpty)
+                    {
+                        SwitchWheel(next);
+                        break;
+                    }
+                }
+
+                break;
+            case HookEventKind.Click when _focus && _phase == Phase.Open:
+                OnFocusedClick(e.X, e.Y);
+                break;
+        }
+    }
+
+    // ------------------------------------------------------------------ focus mode
+    private void SelectIndex(int index)
+    {
+        if (_model is null || index == _selected)
+        {
+            return;
+        }
+
+        _selected = index;
+        _window!.View.Select(index);
+        _automation.Publish("selection", new { Index = index, Id = index >= 0 ? _model.Slices[index].Id : null });
+    }
+
+    /// <summary>Arrows walk the slices clockwise (Right/Down) or counter-clockwise (Left/Up).</summary>
+    private void MoveSelection(int direction)
+    {
+        int n = _model!.Slices.Count;
+        int index = _selected < 0 ? (direction > 0 ? 0 : n - 1) : (((_selected + direction) % n) + n) % n;
+        SelectIndex(index);
+    }
+
+    private void ConfirmFocused(int index)
+    {
+        if (_model is not { } model || index < 0 || index >= model.Slices.Count)
+        {
+            return;
+        }
+
+        var slice = model.Slices[index];
+        if (!slice.Enabled)
+        {
+            // "Como instalar": a disabled slice opens the installation page of what it is missing.
+            if (slice.MissingEngines.Select(EngineInfo.InstallUrl).FirstOrDefault(u => u is not null) is { } url)
+            {
+                Close(confirmed: false, "install-help");
+                Settings.SystemIntegration.OpenUrl(url);
+            }
+
+            return;
+        }
+
+        var paths = _focusPaths;
+        _automation.Publish("drop", new { Id = slice.Id, Index = index, Paths = paths });
+        Close(confirmed: true, "enter");
+        var choice = new WheelChoice(slice, model, paths, FromVirtualSource: false);
+        _dispatcher!.BeginInvoke(DispatcherPriority.Normal, () => _executor.Execute(choice));
+    }
+
+    private void OnFocusedClick(int x, int y)
+    {
+        var bounds = _window!.BoundsPx;
+        bool inside = x >= bounds.Left && x < bounds.Right && y >= bounds.Top && y < bounds.Bottom;
+        int index = inside ? _window.SliceAt(x, y, _model!.Slices.Count) : -1;
+        if (index >= 0)
+        {
+            SelectIndex(index);
+            ConfirmFocused(index);
+        }
+        else
+        {
+            Close(confirmed: false, inside ? "dead-zone" : "click-outside");
         }
     }
 
@@ -317,7 +443,7 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         _hook.WheelOpen = true;
         _closeGeneration++;
         var metrics = WheelMetrics.For(_settings.Current.Appearance.WheelSize);
-        _window!.Place(_tapPoint, metrics, clickThrough: true);
+        _window!.Place(_tapPoint, metrics, clickThrough: !_focus);
         var palette = CurrentPalette();
         var backdrop = palette.Style == WheelStyle.Glass ? BackdropCapture.Capture(_window.BoundsPx) : null;
         _window.View.Open(model, metrics, palette, backdrop, AnimationsEnabled());
@@ -365,6 +491,8 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         StopRendering();
         _phase = Phase.Idle;
         _hook.WheelOpen = false;
+        _hook.FocusMode = false;
+        _focus = false;
         _catcher?.Hide();
         _model = null;
         if (!confirmed)
@@ -503,6 +631,17 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         }
 
         var (x, y) = ScreenInfo.CursorPosition();
+        if (_focus)
+        {
+            // Keyboard selection stays until the mouse actually moves.
+            if ((x, y) == _lastCursor)
+            {
+                return;
+            }
+
+            _lastCursor = (x, y);
+        }
+
         int index = _window!.SliceAt(x, y, _model.Slices.Count);
         if (index != _selected)
         {

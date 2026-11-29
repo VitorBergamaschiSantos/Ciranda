@@ -11,6 +11,7 @@ public static class Program
     public static int Main(string[] args)
     {
         Logging.Configure();
+        args = WaitForPreviousInstance(args);
         using var instance = SingleInstance.TryAcquire();
         if (instance is null)
         {
@@ -37,6 +38,31 @@ public static class Program
         {
             Log.CloseAndFlush();
         }
+    }
+
+    /// <summary>"--wait-pid N" (restart after a language change): wait for the old instance to exit first.</summary>
+    private static string[] WaitForPreviousInstance(string[] args)
+    {
+        int index = Array.IndexOf(args, "--wait-pid");
+        if (index < 0 || index + 1 >= args.Length)
+        {
+            return args;
+        }
+
+        if (int.TryParse(args[index + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid))
+        {
+            try
+            {
+                using var previous = System.Diagnostics.Process.GetProcessById(pid);
+                previous.WaitForExit(15_000);
+            }
+            catch (ArgumentException)
+            {
+                // Already gone.
+            }
+        }
+
+        return args.Where((_, i) => i != index && i != index + 1).ToArray();
     }
 
     /// <summary>Applies the language from settings before any window is created.</summary>
