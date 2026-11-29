@@ -60,3 +60,15 @@ release; record date, build and result next to each item.
 - [ ] Merge PDFs / Join videos / Collage: drag to reorder and up/down buttons; output follows the list order.
 - [ ] Metadata: single file shows current values (photo location warning); multi-selection offers strip only.
 - [ ] Output folder rules apply ("ask every time" shows the picker after Save).
+
+## File actions (milestone 7)
+- [ ] Alt over any file, folder or mixed selection shows SHARE, FLOAT, COPY, MOVE, COPY PATH, TERMINAL.
+- [ ] Share opens the Windows share sheet beside the cursor (Nearby Share lists nearby PCs when enabled).
+- [ ] Float: the shelf appears; drag items out to Explorer, an e-mail or a chat app; drag files in; Delete
+      removes the selection; "Drag all" carries everything; docked at an edge it folds into a tab and opens on
+      hover or when files are dragged over it; the pin button docks/undocks; tray → Shelf toggles it.
+- [ ] Copy: "Copiado" appears by the cursor; Ctrl+V in Explorer pastes copies (not shortcuts, not a move).
+- [ ] Move: recent folders listed (1–9 pick them), "Choose folder…" works, name conflicts become "nome (2)",
+      a move to another drive shows progress in the HUD and the source disappears only at the end.
+- [ ] Copy path: one full path per line in Notepad.
+- [ ] Terminal: opens Windows Terminal in the folder (or the file's folder); without it, PowerShell.

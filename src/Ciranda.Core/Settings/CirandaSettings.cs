@@ -193,8 +193,11 @@ public sealed class ShelfSettings
 {
     public TerminalPreference Terminal { get; set; } = TerminalPreference.WindowsTerminal;
 
-    /// <summary>"none", "left", "right", "top", "bottom".</summary>
+    /// <summary>"none", "left" or "right".</summary>
     public string DockEdge { get; set; } = "right";
+
+    /// <summary>Top of the docked shelf as a fraction of the work area height.</summary>
+    public double DockPosition { get; set; } = 0.3;
 
     [JsonIgnore]
     public bool IsDocked => DockEdge != "none";

@@ -169,3 +169,26 @@ Office jobs time out after 2 minutes plus 1 per 5 MB of input (was a flat 5 minu
 retried once with a fresh instance. In full test runs (FFmpeg-heavy tests and the App tests in parallel) an
 Excel instance occasionally stopped answering on a tiny workbook that converts in 3 s alone; the retry recovers
 in about two minutes instead of failing after five.
+
+## D30 — Share uses a 1×1 owner window at the cursor
+`DataTransferManagerInterop` needs a top-level window to own the share sheet. A transparent 1×1 window is shown
+at the cursor (the sheet appears there), provides the files as `StorageFile`/`StorageFolder` items, and closes
+60 s after a target is chosen (or after 5 minutes), giving the target time to read the files.
+
+## D31 — The shelf is an always-on-top layered window that docks to the left or right edge
+Dragged within 48 px of a side it docks there, remembers its height on that side and folds into a 20 px tab
+when the mouse leaves; hovering or dragging files over the tab opens it. Files dragged out are offered as
+copy/move/link (the target decides); items moved away by the target leave the shelf. Positions are set in
+physical pixels (SetWindowPos) so mixed-DPI monitors do not drift. Top/bottom docking was left out: a vertical
+list does not fit a horizontal strip.
+
+## D32 — "Mover" runs as a job; across volumes it copies, then deletes
+Same volume: a rename (instant, atomic). Across volumes: the item is copied to a hidden temporary name in the
+destination, renamed into place, and only then is the source deleted, so cancelling or a failure never loses
+data. Conflicts follow the output naming rule ("nome (2)" by default). Moving a folder into itself is refused.
+Recent destinations (up to 8) are offered first; keys 1–9 pick them.
+
+## D33 — Terminal preference falls back gracefully
+Windows Terminal (`wt -d`, with ";" escaped because wt treats it as a command separator) → PowerShell 7 →
+Windows PowerShell, or cmd when chosen. Arguments go through `ArgumentList`; PowerShell receives
+`Set-Location -LiteralPath '…'` with quotes doubled, so brackets, quotes and Unicode in folder names work.

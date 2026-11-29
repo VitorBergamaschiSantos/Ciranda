@@ -78,10 +78,13 @@ public sealed class ToolWindowHandler : ISliceHandler
     private readonly JobLauncher _launcher;
     private readonly SettingsService _settings;
     private readonly EngineSet _engines;
+    private readonly Infrastructure.AutomationChannel _automation;
     private readonly ILogger<ToolWindowHandler> _logger;
 
-    public ToolWindowHandler(ToolEditorRegistry registry, JobLauncher launcher, SettingsService settings, EngineSet engines, ILogger<ToolWindowHandler> logger)
+    public ToolWindowHandler(ToolEditorRegistry registry, JobLauncher launcher, SettingsService settings, EngineSet engines,
+        Infrastructure.AutomationChannel automation, ILogger<ToolWindowHandler> logger)
     {
+        _automation = automation;
         _registry = registry;
         _launcher = launcher;
         _settings = settings;
@@ -138,6 +141,7 @@ public sealed class ToolWindowHandler : ISliceHandler
 
             _launcher.Launch(new JobRequest(choice.Paths, new ToolOperation(choice.Slice.Id, options), outputDir), display, category, choice.Slice.Caption);
         };
+        window.EditorLoaded += () => _automation.Publish("tool-window", new { Tool = choice.Slice.Id, Category = category.ToString(), CanSave = editor.ValidationError is null, editor.Status });
         window.Show();
         window.Activate();
     }
@@ -253,6 +257,9 @@ public sealed class ToolWindow : FluentWindow
     /// <summary>Raised with the options when the user saves.</summary>
     public event Action<object?>? Saved;
 
+    /// <summary>Raised once the editor has loaded its preview (used by the automation channel).</summary>
+    public event Action? EditorLoaded;
+
     private async Task LoadAsync()
     {
         try
@@ -260,6 +267,7 @@ public sealed class ToolWindow : FluentWindow
             await _editor.LoadAsync(_context, _cts.Token);
             _previewHost.Content = _editor.Preview;
             Refresh();
+            EditorLoaded?.Invoke();
         }
         catch (OperationCanceledException)
         {

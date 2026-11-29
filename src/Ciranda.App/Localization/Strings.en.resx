@@ -251,4 +251,27 @@
   <data name="Tool_VisualizeStatus" xml:space="preserve"><value>{0} video</value></data>
   <data name="Tool_WaveColor" xml:space="preserve"><value>Wave colour</value></data>
   <data name="Tool_Width" xml:space="preserve"><value>Width</value></data>
+  <data name="Action_Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Action_CopiedMany" xml:space="preserve"><value>{0} items copied</value></data>
+  <data name="Action_PathCopied" xml:space="preserve"><value>Path copied</value></data>
+  <data name="Action_PathsCopied" xml:space="preserve"><value>{0} paths copied</value></data>
+  <data name="Action_TerminalFailed" xml:space="preserve"><value>The terminal could not be opened.</value></data>
+  <data name="Share_CannotOpen" xml:space="preserve"><value>Windows could not open “{0}” for sharing.</value></data>
+  <data name="Share_Description" xml:space="preserve"><value>Shared with Ciranda</value></data>
+  <data name="Share_Failed" xml:space="preserve"><value>The Windows share sheet did not open.</value></data>
+  <data name="Shelf_Title" xml:space="preserve"><value>Shelf</value></data>
+  <data name="Shelf_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Shelf_Pin" xml:space="preserve"><value>Dock to the edge</value></data>
+  <data name="Shelf_Unpin" xml:space="preserve"><value>Undock</value></data>
+  <data name="Shelf_Clear" xml:space="preserve"><value>Empty</value></data>
+  <data name="Shelf_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Shelf_Empty" xml:space="preserve"><value>Drop files here to keep them at hand, then drag them into any app.</value></data>
+  <data name="Shelf_DragAll" xml:space="preserve"><value>Drag all</value></data>
+  <data name="Shelf_DragAllHint" xml:space="preserve"><value>Drag to take every item at once</value></data>
+  <data name="Move_TitleOne" xml:space="preserve"><value>Move “{0}” to…</value></data>
+  <data name="Move_TitleMany" xml:space="preserve"><value>Move {0} items to…</value></data>
+  <data name="Move_Recent" xml:space="preserve"><value>Recent folders</value></data>
+  <data name="Move_NoRecent" xml:space="preserve"><value>Folders you choose show up here next time.</value></data>
+  <data name="Move_Browse" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="Hud_Moved" xml:space="preserve"><value>Moved to {0}</value></data>
 </root>

@@ -26,12 +26,14 @@ public sealed class AppShell
     private readonly Hud.ToastService _toasts;
     private readonly Ciranda.Interop.Input.GlobalHotkeys _hotkeys;
     private readonly ILogger<AppShell> _logger;
+    private readonly Actions.ShelfService _shelf;
 
     public AppShell(TrayIconService tray, EngineLocator engines, WheelController wheel, AutomationChannel automation,
         SettingsService settings, JobQueue jobs, Hud.HudService hud, Hud.ToastService toasts,
-        Ciranda.Interop.Input.GlobalHotkeys hotkeys, ILogger<AppShell> logger)
+        Ciranda.Interop.Input.GlobalHotkeys hotkeys, Actions.ShelfService shelf, ILogger<AppShell> logger)
     {
         _tray = tray;
+        _shelf = shelf;
         _engines = engines;
         _wheel = wheel;
         _automation = automation;
@@ -70,6 +72,7 @@ public sealed class AppShell
             string output = perf + 1 < args.Length ? args[perf + 1] : Path.Combine(AppPaths.LocalData, "perf.json");
             _ = RunPerfTestAsync(output);
         }
+        _tray.Add(new TrayMenuItem(Localization.UiText.Get("Tray_Shelf"), _shelf.Toggle));
         _tray.ExitRequested += Exit;
         _tray.Show();
         _ = _engines.WarmUpAsync();

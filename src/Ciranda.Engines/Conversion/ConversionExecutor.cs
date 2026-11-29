@@ -60,6 +60,7 @@ public sealed class ConversionExecutor : IJobExecutor
         {
             ConvertOperation convert => ConvertAllAsync(job.Request, convert, context, cancellationToken),
             ToolOperation tool => RunToolAsync(job.Request, tool, context, cancellationToken),
+            MoveOperation move => MoveAsync(job.Request, move, context, cancellationToken),
             _ => throw new NotSupportedException(job.Request.Operation.GetType().Name),
         };
 
@@ -120,6 +121,9 @@ public sealed class ConversionExecutor : IJobExecutor
 
         return new JobResult(outputs, notes.Count > 0 ? string.Join(Environment.NewLine, notes) : null);
     }
+
+    private async Task<JobResult> MoveAsync(JobRequest request, MoveOperation move, IJobContext context, CancellationToken ct) =>
+        new(await Actions.FileMover.MoveAsync(request.Inputs, move.Destination, context, ct, _settings().Output.ConflictStyle).ConfigureAwait(false));
 
     private async Task<JobResult> RunToolAsync(JobRequest request, ToolOperation tool, IJobContext context, CancellationToken ct)
     {

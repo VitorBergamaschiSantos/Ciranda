@@ -83,7 +83,7 @@ public sealed partial class JobRowViewModel : ObservableObject
                 Progress = 100;
                 FinishedAt = DateTimeOffset.Now;
                 var outputs = _job.Result?.Outputs ?? [];
-                Status = outputs.Count switch
+                Status = _job.Request.Operation is MoveOperation move ? UiText.Format("Hud_Moved", Path.GetFileName(move.Destination.TrimEnd('\\')) is { Length: > 0 } folder ? folder : move.Destination) : outputs.Count switch
                 {
                     0 => UiText.Get("Hud_Done"),
                     1 => UiText.Format("Hud_Saved", Path.GetFileName(outputs[0].TrimEnd('\\'))),

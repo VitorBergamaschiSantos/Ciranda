@@ -14,6 +14,9 @@ public sealed record ConvertOperation(string TargetFormatId, IReadOnlyDictionary
 /// <summary>Run a tool with typed options (null for tools without options).</summary>
 public sealed record ToolOperation(string ToolId, object? Options = null) : JobOperation;
 
+/// <summary>"Mover": move the inputs (files or folders) into <paramref name="Destination"/>. The only operation that changes the originals.</summary>
+public sealed record MoveOperation(string Destination) : JobOperation;
+
 /// <summary>A unit of work submitted to the queue.</summary>
 /// <param name="Inputs">Source paths (never modified).</param>
 /// <param name="Operation">The conversion or tool.</param>

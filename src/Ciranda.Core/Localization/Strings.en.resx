@@ -150,4 +150,7 @@
   <data name="Note_OcrMissing" xml:space="preserve"><value>Some pages are images and no OCR is available; their text was not extracted.</value></data>
   <data name="Note_AlreadyOptimized" xml:space="preserve"><value>The file was already optimised; the new version has a similar size.</value></data>
   <data name="Note_ReadOnlyFallback" xml:space="preserve"><value>The original folder is read-only; the result was saved to {0}.</value></data>
+  <data name="Error_InUse" xml:space="preserve"><value>“{0}” is in use by another program. Close it and try again.</value></data>
+  <data name="Error_FolderMissing" xml:space="preserve"><value>The folder “{0}” no longer exists.</value></data>
+  <data name="Error_MoveIntoItself" xml:space="preserve"><value>“{0}” cannot be moved into itself.</value></data>
 </root>

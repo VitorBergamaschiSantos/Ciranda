@@ -89,6 +89,8 @@ internal sealed class Harness
             ("convert-video-to-mp3", VideoToMp3),
             ("ctrl-extract-zip", ExtractZip),
             ("convert-docx-to-pdf", DocxToPdf),
+            ("ctrl-compress-pdf-window", CompressPdfWindow),
+            ("alt-float-to-shelf", FloatToShelf),
         };
         string? only = ArgValue("--only");
         var results = new List<ScenarioResult>();
@@ -283,6 +285,45 @@ internal sealed class Harness
         string pdf = Path.Combine(_workDir, "relatorio.pdf");
         Expect(File.Exists(pdf) && File.ReadAllBytes(pdf).Take(4).SequenceEqual("%PDF"u8.ToArray()), "relatorio.pdf should be a PDF");
         return $"relatorio.docx → relatorio.pdf ({new FileInfo(pdf).Length} bytes)";
+    }
+
+    /// <summary>Ctrl → COMPRIMIR on a PDF opens the tool window; Enter saves and the job runs (retorno de testes #1).</summary>
+    private async Task<string> CompressPdfWindow()
+    {
+        string pdf = Fixture("sample.pdf", "contrato.pdf");
+        string hashBefore = Hash(pdf);
+        var wheel = await DragAndTap([pdf], Keys.Ctrl);
+        Expect(wheel.GetProperty("kind").GetString() == "Tools", "Ctrl opens Tools");
+        await MoveToSlice(wheel, "compress", 1.0);
+        await ReleaseAndWait("drop");
+        var window = await WaitFor("tool-window", 20000);
+        Expect(window.GetProperty("tool").GetString() == "compress", "the Compress window should open");
+        Expect(window.GetProperty("canSave").GetBoolean(), "Compress PDF can be saved as opened");
+        await Task.Delay(500);
+        KeyPress(0x0D); // Enter saves
+        var job = await WaitFor("job-finished", 60000);
+        Expect(job.GetProperty("state").GetString() == "Succeeded", $"job {job.GetProperty("error")}");
+        string output = job.GetProperty("outputs")[0].GetString()!;
+        Expect(File.Exists(output) && File.ReadAllBytes(output).Take(4).SequenceEqual("%PDF"u8.ToArray()), "the compressed PDF should exist");
+        Expect(Hash(pdf) == hashBefore, "the original must not change");
+        return $"window opened, Enter saved → {Path.GetFileName(output)}";
+    }
+
+    /// <summary>Alt → FLUTUAR puts the file on the shelf (and never moves it).</summary>
+    private async Task<string> FloatToShelf()
+    {
+        string jpg = Fixture("sample.jpg", "lembrete.jpg");
+        var wheel = await DragAndTap([jpg], Keys.Alt);
+        Expect(wheel.GetProperty("kind").GetString() == "Actions", "Alt opens Actions");
+        var slices = wheel.GetProperty("slices").EnumerateArray().Select(e => e.GetString()).ToList();
+        Expect(slices.SequenceEqual(["share", "float", "copy", "move", "copy-path", "terminal"]), $"action order: {string.Join(",", slices)}");
+        await MoveToSlice(wheel, "float", 1.0);
+        await ReleaseAndWait("drop");
+        var shelf = await WaitFor("shelf", 10000);
+        Expect(shelf.GetProperty("count").GetInt32() >= 1, "the shelf should hold the file");
+        Expect(shelf.GetProperty("paths").EnumerateArray().Any(p => string.Equals(p.GetString(), jpg, StringComparison.OrdinalIgnoreCase)), "lembrete.jpg should be on the shelf");
+        Expect(File.Exists(jpg), "Flutuar never moves the file");
+        return $"shelf holds {shelf.GetProperty("count").GetInt32()} item(s)";
     }
 
     /// <summary>Copies a generated test fixture (tests/fixtures-out) into the work dir.</summary>

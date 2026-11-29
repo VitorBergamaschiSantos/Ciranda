@@ -62,6 +62,8 @@ public static class AppHost
         services.AddSingleton<JobLauncher>();
         services.AddSingleton(_ => Tools.ToolEditors.CreateRegistry());
         services.AddSingleton<ISliceHandler, Tools.ToolWindowHandler>();
+        services.AddSingleton<Actions.ShelfService>();
+        services.AddSingleton<ISliceHandler, Actions.FileActionsHandler>();
         services.AddSingleton<SliceExecutor>();
         services.AddSingleton<SliceSupport>();
         services.AddSingleton<WheelController>();
