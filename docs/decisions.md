@@ -223,3 +223,24 @@ OCR uses Windows.Media.Ocr, present on every supported Windows; it needs the OCR
 Windows installs with the display language (others via Settings → Time & language). A Tesseract fallback would
 add native binaries plus ~15–40 MB per language for a case Windows already covers; when no OCR language is
 available the job finishes with a note explaining how to add one.
+
+## D39 — Per-user Inno Setup installer, compiler fetched from NuGet
+`build/package.ps1` publishes self-contained (ReadyToRun; the 56 MB Windows SDK projection stays IL-only; no
+symbol files) and compiles `installer/Ciranda.iss` with Inno Setup 6.7.3 from the NuGet package Tools.InnoSetup
+(pinned SHA-256, unpacked under `artifacts/tools`), so building an installer installs nothing on the machine.
+The installer is per user (`%LOCALAPPDATA%\Programs\Ciranda`, no UAC), bundles FFmpeg/Pandoc/qpdf under
+`engines\`, creates the Start menu shortcut, offers "Iniciar com o Windows" and "Abrir na Ciranda" (same registry
+values the app's Settings write) and asks running instances to close through a fixed-name mutex. Uninstall
+removes every registry entry the app may have created (Run, context menu, toast identity) and, when the user
+agrees, the settings and logs; a silent uninstall keeps them. MSIX was not chosen: sideloading needs a trusted
+signing certificate, and the compact Windows 11 context menu (its main advantage) is not worth that here.
+
+## D40 — The installer is not code-signed
+There is no signing certificate in this project, so SmartScreen warns on first run ("Mais informações →
+Executar assim mesmo"). Signing is a one-line `SignTool=` addition to the script once a certificate exists.
+
+## D41 — arm64
+The app publishes for win-arm64 (Magick.NET, SkiaSharp/PDFium and WebView2 ship arm64 natives) and the script
+builds an arm64 installer, but it was not run on ARM hardware. The bundled FFmpeg/Pandoc/qpdf are x64 builds:
+Windows 11 on ARM runs them through emulation; Windows 10 on ARM cannot, so the arm64 installer requires
+Windows 11 (build 22000).

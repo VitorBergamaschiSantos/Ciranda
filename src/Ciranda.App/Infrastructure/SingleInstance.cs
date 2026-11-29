@@ -18,6 +18,11 @@ public sealed class SingleInstance : IDisposable
     private readonly Mutex _mutex;
     private readonly CancellationTokenSource _cts = new();
 
+    /// <summary>Fixed-name mutex the installer checks (AppMutex) to ask for Ciranda to be closed first.</summary>
+    public const string InstallerMutexName = "CirandaRunning";
+
+    private readonly Mutex _installerMutex = new(initiallyOwned: false, InstallerMutexName);
+
     private SingleInstance(Mutex mutex) => _mutex = mutex;
 
     /// <summary>Returns the primary-instance guard, or null when another instance already runs.</summary>
@@ -96,6 +101,7 @@ public sealed class SingleInstance : IDisposable
 
     public void Dispose()
     {
+        _installerMutex.Dispose();
         _cts.Cancel();
         try
         {

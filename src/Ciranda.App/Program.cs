@@ -24,7 +24,7 @@ public static class Program
 
         try
         {
-            ApplyLanguage();
+            ApplyLanguage(args);
             var app = new App(instance, args);
             app.InitializeComponent();
             return app.Run();
@@ -66,12 +66,14 @@ public static class Program
     }
 
     /// <summary>Applies the language from settings before any window is created.</summary>
-    private static void ApplyLanguage()
+    private static void ApplyLanguage(string[] args)
     {
         string language;
+        int forced = Array.IndexOf(args, "--lang");
         try
         {
-            language = new SettingsStore(SettingsStore.DefaultPath).Load().General.Language;
+            // "--lang pt-BR|en" overrides the setting for this run only (README renders, automation).
+            language = forced >= 0 && forced + 1 < args.Length ? args[forced + 1] : new SettingsStore(SettingsStore.DefaultPath).Load().General.Language;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

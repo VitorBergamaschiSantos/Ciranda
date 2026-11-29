@@ -33,6 +33,20 @@
     <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
+  <!-- Publishing (build/package.ps1): no symbols, and the large Windows SDK projection stays IL-only
+       (ReadyToRun would double it while startup touches only a few of its types). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
+  </ItemGroup>
+  <Target Name="RemovePackagePdbs" AfterTargets="Publish">
+    <ItemGroup>
+      <_CirandaPdbs Include="$(PublishDir)**\*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_CirandaPdbs)" />
+  </Target>
   <ItemGroup>
     <InternalsVisibleTo Include="DragHarness" />
     <InternalsVisibleTo Include="Ciranda.App.Tests" />

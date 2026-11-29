@@ -90,3 +90,14 @@ release; record date, build and result next to each item.
 - [ ] Settings → "Abrir na Ciranda" on: right-click a file (Windows 11: Mostrar mais opções) → the wheel opens;
       with several files selected, one wheel for all; off removes the entry.
 - [ ] "Iniciar com o Windows" on/off adds/removes the Run entry (check Task Manager → Startup apps).
+
+## Installer (milestone 9)
+- [ ] `Ciranda-Setup-<version>-x64.exe` on a clean Windows 10 22H2 and 11 (no .NET installed): no UAC prompt,
+      pt-BR or English wizard by system language, tasks "Iniciar com o Windows" and "Abrir na Ciranda" work.
+- [ ] Start menu → Ciranda starts; the tray icon appears; Settings → Mecanismos shows FFmpeg/Pandoc/qpdf as
+      "Incluído" from `%LOCALAPPDATA%\Programs\Ciranda\engines`.
+- [ ] Installing over a running Ciranda asks to close it first.
+- [ ] Uninstall (Settings → Apps): Start menu entry, Run value, context menu and toast identity disappear; the
+      "remove settings" question deletes `%APPDATA%\Ciranda` and `%LOCALAPPDATA%\Ciranda` only when answered Yes.
+- [ ] SmartScreen shows the unsigned-publisher warning (expected until the installer is signed).
+- [ ] arm64 installer on Windows 11 ARM (untested on hardware so far).

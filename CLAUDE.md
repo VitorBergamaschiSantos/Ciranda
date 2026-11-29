@@ -66,7 +66,11 @@ powershell -ExecutionPolicy Bypass -File engines\fetch.ps1   # once, downloads F
 dotnet build Ciranda.sln -warnaserror
 dotnet test Ciranda.sln
 dotnet run --project tools/DragHarness                        # end-to-end wheel check (moves the real mouse)
+powershell -ExecutionPolicy Bypass -File build\package.ps1    # self-contained publish + installers (artifacts\installer)
 ```
+
+The harness can target any build: `DragHarness --ciranda <path>\Ciranda.exe [--only <scenario>]` (used to check
+the installed Release build). Kill running `Ciranda.exe` instances before building (the exe is locked).
 
 Run `dotnet build -warnaserror` and `dotnet test` at the end of every milestone and do not move on with
 failing tests. Tests that depend on Office/LibreOffice use `[SkippableFact]`/`[SkippableTheory]` and must be

@@ -12,7 +12,7 @@ Atualizado a cada etapa. Usado para retomar o trabalho exatamente de onde parou.
 | 6 | Ferramentas com janela | ✅ concluído (29 janelas, 543 testes, DragHarness 10/10) | (ver git log) |
 | 7 | Ações de arquivo + prateleira | ✅ concluído (559 testes, DragHarness 12/12) | (ver git log) |
 | 8 | Bandeja, Configurações, 1ª execução, pt-BR/en, notificações | ✅ concluído (563 testes, DragHarness 15/15) | (ver git log) |
-| 9 | Empacotamento (self-contained, instalador, README) | 🔄 em andamento | |
+| 9 | Empacotamento (self-contained, instalador, README) | ✅ concluído (instaladores x64 e arm64; x64 instalado, testado 15/15 e desinstalado limpo) | (ver git log) |
 
 ## Pedidos do usuário além da especificação
 - 2026-11-28: além do estilo neumórfico, um estilo de roda **"vidro"** (Frutiger Aero / iOS recente:
@@ -25,7 +25,6 @@ Atualizado a cada etapa. Usado para retomar o trabalho exatamente de onde parou.
 - Encerrar instâncias de `Ciranda.exe` antes de compilar (o executável fica travado).
 
 ## Próximo passo
-Marco 9: publicação self-contained win-x64 (e arm64 se as bibliotecas nativas permitirem), instalador por
-usuário (Inno Setup via pacote NuGet Tools.InnoSetup, sem instalar nada no sistema) com os mecanismos, atalho no
-Menu Iniciar, tarefas "Iniciar com o Windows" e "Abrir na Ciranda", desinstalação limpa (pergunta se remove as
-configurações) e README com imagens geradas por `--render-preview`.
+Todos os marcos concluídos. Pendências que dependem do usuário ou de hardware: testes manuais de
+`docs/QA-manual.md` (Compartilhar, encaixe da prateleira, tutorial, menu de contexto no Windows 11), instalador
+arm64 em hardware ARM, rotas LibreOffice numa máquina com LibreOffice, assinatura do instalador.
