@@ -6,9 +6,10 @@ original, que nunca é alterado. Tudo roda offline, no seu computador.
 
 | Converter (Shift) | Ferramentas (Ctrl) | Ações (Alt) |
 |---|---|---|
-| ![Roda Converter, estilo neumórfico claro](docs/images/roda-neumorphic-light-convert-jpg.png) | ![Roda Ferramentas de vídeo, estilo vidro escuro](docs/images/roda-glass-dark-tools-video.png) | ![Roda Ações, estilo vidro claro](docs/images/roda-glass-light-actions.png) |
+| ![Roda Converter, estilo neumórfico claro](docs/images/roda-neumorphic-light-convert-jpg.png) | ![Roda Ferramentas de vídeo, estilo vidro fosco escuro](docs/images/roda-glass-dark-tools-video.png) | ![Roda Ações, estilo vidro líquido claro](docs/images/roda-liquid-light-actions.png) |
 
-Imagens geradas pelo próprio app (`Ciranda.exe --render-preview <pasta>`), sem captura de tela.
+Imagens geradas pelo próprio app (`Ciranda.exe --render-preview <pasta>`), sem captura de tela. Na roda
+Converter cada formato tem a sua cor (DOCX azul, XLSX verde, PPTX laranja, PDF vermelho…).
 
 ## Como usar
 
@@ -70,7 +71,8 @@ configurações (`%APPDATA%\Ciranda`) e os registros (`%LOCALAPPDATA%\Ciranda`).
 ## Configurações
 
 Geral (iniciar com o Windows, idioma pt-BR/en, tema, notificações), Atalhos (teclas das rodas, duração do toque,
-atalho global), Aparência (estilo **Neumórfico** ou **Vidro**, tamanho, animações, cor de destaque), Saída,
+atalho global), Aparência (estilo **Neumórfico**, **Vidro fosco** ou **Vidro líquido** — transparente, mostra o
+que está atrás e curva a imagem nas bordas —, tamanho, animações, cor de destaque, cores por formato), Saída,
 Qualidade (JPG/WebP/AVIF/HEIC, CRF do vídeo, taxa do áudio, tarefas simultâneas), Mecanismos, Formatos e
 Sobre/licenças. Ficam em `%APPDATA%\Ciranda\settings.json`, com versão de esquema e migração.
 

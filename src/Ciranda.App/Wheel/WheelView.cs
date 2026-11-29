@@ -36,6 +36,8 @@ public sealed class WheelView : Canvas
     private readonly Canvas _center = new();
     private readonly PillText _pill = new();
     private readonly TextBlock _caption = new() { TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly Border _captionBox = new() { HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed };
+    private readonly Grid _captionHost = new();
     private readonly TextBlock _stats = new() { FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 10, Padding = new Thickness(6, 3, 6, 3) };
     private readonly Border _statsBox;
 
@@ -59,6 +61,11 @@ public sealed class WheelView : Canvas
     private TimeSpan _lastRenderTime;
     private int _statsTick;
 
+    // Liquid glass: the screen behind the wheel, and the same with the glass plate already laid over it
+    // (what the slices and the centre lens refract).
+    private LiquidSource? _liquidScreen;
+    private LiquidSource? _liquidPlate;
+
     public WheelView()
     {
         _root.RenderTransform = _rootScale;
@@ -66,7 +73,9 @@ public sealed class WheelView : Canvas
         _root.Children.Add(_sliceHost);
         _root.Children.Add(_center);
         Children.Add(_root);
-        Children.Add(_caption);
+        _captionBox.Child = _caption;
+        _captionHost.Children.Add(_captionBox);
+        Children.Add(_captionHost);
         _statsBox = new Border { Child = _stats, CornerRadius = new CornerRadius(6), Background = new SolidColorBrush(Color.FromArgb(0xCC, 0x10, 0x10, 0x14)), Visibility = Visibility.Collapsed };
         _stats.Foreground = Brushes.White;
         SetLeft(_statsBox, 4);
@@ -90,7 +99,10 @@ public sealed class WheelView : Canvas
 
     public bool IsExiting => _exiting;
 
-    /// <summary>Builds and animates a new wheel. <paramref name="backdrop"/> is the blurred screen behind it (glass style).</summary>
+    /// <summary>
+    /// Builds and animates a new wheel. <paramref name="backdrop"/> is the screen behind it: blurred for the frosted
+    /// glass style, sharp and at full resolution for the liquid glass style, null otherwise.
+    /// </summary>
     public void Open(WheelModel model, WheelMetrics metrics, WheelPalette palette, BitmapSource? backdrop, bool animate)
     {
         _model = model;
@@ -104,6 +116,15 @@ public sealed class WheelView : Canvas
         Height = metrics.WindowHeight;
         _rootScale.CenterX = metrics.Center.X;
         _rootScale.CenterY = metrics.Center.Y;
+        _liquidScreen = null;
+        _liquidPlate = null;
+        if (palette.Style == WheelStyle.Liquid)
+        {
+            _liquidScreen = backdrop is not null
+                ? LiquidSource.FromBitmap(backdrop, metrics.WindowWidth)
+                : LiquidSource.Solid(palette.Dark ? Color.FromRgb(0x24, 0x25, 0x29) : Color.FromRgb(0xEC, 0xEE, 0xF2),
+                    (int)Math.Ceiling(metrics.WindowWidth), (int)Math.Ceiling(metrics.WindowHeight), 1);
+        }
 
         BuildDisk(backdrop);
         DropOutgoing();
@@ -354,7 +375,7 @@ public sealed class WheelView : Canvas
         _rootScale.ScaleX = s;
         _rootScale.ScaleY = s;
         _root.Opacity = _opacity.Value;
-        _caption.Opacity = _opacity.Value;
+        _captionHost.Opacity = _opacity.Value;
         foreach (var slice in _slices)
         {
             slice.Apply();
@@ -393,7 +414,15 @@ public sealed class WheelView : Canvas
         SetTop(shadow, c.Y - r + (p.ShadowOffsetY * m.Scale));
         _disk.Children.Add(shadow);
 
-        if (p.Style == WheelStyle.Glass)
+        if (p.Style == WheelStyle.Liquid && _liquidScreen is not null)
+        {
+            double px = _liquidScreen.Scale;
+            var plate = _liquidScreen.Clone();
+            var layer = LiquidGlass.Render(_liquidScreen, new CircleGlass(new Point(c.X * px, c.Y * px), r * px), PlateOptics(px), compositeInto: plate);
+            _liquidPlate = plate;
+            _disk.Children.Add(GlassImage(layer, px));
+        }
+        else if (p.Style == WheelStyle.Glass)
         {
             if (backdrop is not null)
             {
@@ -448,7 +477,10 @@ public sealed class WheelView : Canvas
         int n = model.Slices.Count;
         for (int i = 0; i < n; i++)
         {
-            var visual = new SliceVisual(model.Slices[i], i, n, _metrics, _palette, stagger ? i * 0.012 : 0, _animate);
+            var slice = model.Slices[i];
+            var glass = _liquidPlate is null ? null : SliceGlass(i, n);
+            var visual = new SliceVisual(slice, i, n, _metrics, _palette, _palette.SliceColor(slice), glass, _liquidPlate?.Scale ?? 1,
+                stagger ? i * 0.012 : 0, _animate);
             host.Children.Add(visual);
             _slices.Add(visual);
         }
@@ -462,24 +494,33 @@ public sealed class WheelView : Canvas
         double r = m.CenterRadius;
         _center.Children.Clear();
 
-        var circle = new Grid { Width = 2 * r, Height = 2 * r, CacheMode = Cache() };
-        circle.Children.Add(new System.Windows.Shapes.Ellipse
+        if (_liquidPlate is not null)
         {
-            Fill = new SolidColorBrush(p.CenterFill),
-            Effect = p.Style == WheelStyle.Glass ? null : new DropShadowEffect { BlurRadius = 10 * m.Scale, ShadowDepth = 1.5 * m.Scale, Direction = 270, Opacity = p.Dark ? 0.45 : 0.12 },
-        });
-        if (p.Style == WheelStyle.Glass)
+            double px = _liquidPlate.Scale;
+            var lens = LiquidGlass.Render(_liquidPlate, new CircleGlass(new Point(c.X * px, c.Y * px), r * px), CenterOptics(px));
+            _center.Children.Add(GlassImage(lens, px));
+        }
+        else
         {
+            var circle = new Grid { Width = 2 * r, Height = 2 * r, CacheMode = Cache() };
             circle.Children.Add(new System.Windows.Shapes.Ellipse
             {
-                StrokeThickness = 1.1 * m.Scale,
-                Stroke = new LinearGradientBrush(p.Specular, WithAlpha(p.Specular, 0x10), 90),
+                Fill = new SolidColorBrush(p.CenterFill),
+                Effect = p.Style == WheelStyle.Glass ? null : new DropShadowEffect { BlurRadius = 10 * m.Scale, ShadowDepth = 1.5 * m.Scale, Direction = 270, Opacity = p.Dark ? 0.45 : 0.12 },
             });
-        }
+            if (p.Style == WheelStyle.Glass)
+            {
+                circle.Children.Add(new System.Windows.Shapes.Ellipse
+                {
+                    StrokeThickness = 1.1 * m.Scale,
+                    Stroke = new LinearGradientBrush(p.Specular, WithAlpha(p.Specular, 0x10), 90),
+                });
+            }
 
-        SetLeft(circle, c.X - r);
-        SetTop(circle, c.Y - r);
-        _center.Children.Add(circle);
+            SetLeft(circle, c.X - r);
+            SetTop(circle, c.Y - r);
+            _center.Children.Add(circle);
+        }
 
         double pillW = (2 * r) - (8 * m.Scale);
         double pillH = 28 * m.Scale;
@@ -508,17 +549,95 @@ public sealed class WheelView : Canvas
         var m = _metrics;
         _caption.FontFamily = TextFamily;
         _caption.FontSize = 12 * m.Scale;
-        _caption.Width = m.WindowWidth - (16 * m.Scale);
+        _caption.MaxWidth = m.WindowWidth - (40 * m.Scale);
         _caption.Foreground = new SolidColorBrush(_palette.Caption);
-        SetLeft(_caption, 8 * m.Scale);
-        SetTop(_caption, m.Center.Y + m.DiskRadius + (8 * m.Scale));
+        // A capsule behind the caption keeps it readable over whatever is under the wheel.
+        _captionBox.Background = new SolidColorBrush(_palette.CaptionBack);
+        _captionBox.CornerRadius = new CornerRadius(11 * m.Scale);
+        _captionBox.Padding = new Thickness(10 * m.Scale, 3 * m.Scale, 10 * m.Scale, 4 * m.Scale);
+        _captionHost.Width = m.WindowWidth;
+        SetLeft(_captionHost, 0);
+        SetTop(_captionHost, m.Center.Y + m.DiskRadius + (6 * m.Scale));
         SetCaption(string.Empty, warning: false);
     }
 
     private void SetCaption(string text, bool warning)
     {
         _caption.Text = text;
+        _captionBox.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         _caption.Foreground = new SolidColorBrush(warning ? (_palette.Dark ? Color.FromRgb(0xFF, 0xB4, 0x6A) : Color.FromRgb(0xA8, 0x4B, 0x00)) : _palette.Caption);
+    }
+
+    // ------------------------------------------------------------------ liquid glass
+    private GlassOptics PlateOptics(double px) => new()
+    {
+        Bevel = 16 * _metrics.Scale * px,
+        Refraction = 7.5 * _metrics.Scale * px,
+        Dispersion = 0.12,
+        Saturation = 1.12,
+        Tint = _palette.GlassTint,
+        Specular = _palette.Dark ? 0.42 : 0.6,
+        EdgeLight = _palette.Dark ? 0.38 : 0.55,
+        Shade = 0.12,
+    };
+
+    private GlassOptics SliceOptics(double px) => new()
+    {
+        Bevel = 9 * _metrics.Scale * px,
+        Refraction = 4.2 * _metrics.Scale * px,
+        Dispersion = 0.08,
+        Tint = _palette.SliceTint,
+        Specular = _palette.Dark ? 0.35 : 0.5,
+        EdgeLight = _palette.Dark ? 0.4 : 0.55,
+        Shade = 0.1,
+    };
+
+    private GlassOptics CenterOptics(double px) => new()
+    {
+        Bevel = 12 * _metrics.Scale * px,
+        Refraction = 5 * _metrics.Scale * px,
+        Magnify = 1.18,
+        Dispersion = 0.1,
+        Tint = WithAlpha(_palette.GlassTint, (byte)(_palette.GlassTint.A * 0.8)),
+        Specular = _palette.Dark ? 0.4 : 0.55,
+        EdgeLight = _palette.Dark ? 0.4 : 0.55,
+        Shade = 0.1,
+    };
+
+    private GlassLayer SliceGlass(int index, int count)
+    {
+        var m = _metrics;
+        double px = _liquidPlate!.Scale;
+        var center = new Point(m.Center.X * px, m.Center.Y * px);
+        IGlassShape shape;
+        if (count <= 1)
+        {
+            shape = new RingGlass(center, m.SliceInnerRadius * px, m.SliceOuterRadius * px);
+        }
+        else
+        {
+            var bounds = SliceGeometry.Create(m.Center, m.SliceInnerRadius, m.SliceOuterRadius, index, count, m.Gap, m.CornerRadius).Bounds;
+            double fillet = SliceGeometry.FilletRadius(m.SliceInnerRadius, m.SliceOuterRadius, count, m.Gap, m.CornerRadius);
+            shape = new SectorGlass(center, m.SliceInnerRadius * px, m.SliceOuterRadius * px, WheelMath.CenterAngle(index, count), Math.PI / count,
+                m.Gap / 2 * px, fillet * px, new Rect(bounds.X * px, bounds.Y * px, bounds.Width * px, bounds.Height * px));
+        }
+
+        return LiquidGlass.Render(_liquidPlate, shape, SliceOptics(px));
+    }
+
+    /// <summary>A rendered piece of glass, placed on its exact pixels.</summary>
+    internal static Image GlassImage(GlassLayer layer, double px)
+    {
+        var image = new Image
+        {
+            Source = layer.Bitmap,
+            Width = layer.Bounds.Width / px,
+            Height = layer.Bounds.Height / px,
+            Stretch = Stretch.Fill,
+        };
+        SetLeft(image, layer.Bounds.X / px);
+        SetTop(image, layer.Bounds.Y / px);
+        return image;
     }
 
     /// <summary>Centre text: the file name shortened in the middle ("relat…final.pdf"), or "3 arquivos".</summary>
@@ -553,7 +672,11 @@ public sealed class WheelView : Canvas
         private readonly Spring _pulse = new(1, 700, 22);
         private double _delay;
 
-        public SliceVisual(WheelSlice data, int index, int count, WheelMetrics m, WheelPalette p, double delay, bool animate)
+        /// <param name="color">What the slice lights up in (its format's colour or the accent).</param>
+        /// <param name="glass">Liquid glass style: the rendered pane of glass for this slice.</param>
+        /// <param name="pixelScale">Physical pixels per DIP of <paramref name="glass"/>.</param>
+        public SliceVisual(WheelSlice data, int index, int count, WheelMetrics m, WheelPalette p, Color color, GlassLayer? glass, double pixelScale,
+            double delay, bool animate)
         {
             _data = data;
             _animate = animate;
@@ -573,7 +696,12 @@ public sealed class WheelView : Canvas
 
             var geometry = SliceGeometry.Create(c, m.SliceInnerRadius, m.SliceOuterRadius, index, count, m.Gap, m.CornerRadius);
             var bounds = geometry.Bounds;
-            _shadowStrength = p.Dark || p.Style == WheelStyle.Glass ? 0.55 : 0.3;
+            _shadowStrength = p.Style switch
+            {
+                WheelStyle.Neumorphic when !p.Dark => 0.3,
+                WheelStyle.Liquid when !p.Dark => 0.4,
+                _ => 0.55,
+            };
 
             // Shadow under the popped-out slice (hidden until selected).
             _shadow = new System.Windows.Shapes.Path
@@ -586,11 +714,21 @@ public sealed class WheelView : Canvas
                 CacheMode = Cache(),
             };
             Children.Add(_shadow);
-            Children.Add(BuildRest(geometry, bounds, labelPoint, m, p));
-            _accent = BuildAccent(geometry, bounds, p, m);
+            Children.Add(glass is not null ? BuildLiquidRest(glass, pixelScale) : BuildRest(geometry, bounds, labelPoint, m, p));
+            _accent = BuildAccent(geometry, bounds, p, m, color);
             Children.Add(_accent);
-            _labelDark = BuildLabel(data, labelPoint, index, count, m, data.Enabled ? p.Label : p.Label);
-            _labelLight = BuildLabel(data, labelPoint, index, count, m, p.SelectedLabel);
+
+            // Convert wheel with format colours: a short bar of the format's colour under the label.
+            Color? marker = p.FormatColors && data.Kind == SliceKind.Format && FormatColors.For(data.Id) is { } mark
+                ? (p.Dark && p.Style != WheelStyle.Liquid ? Lighten(mark, 0.3) : mark)
+                : null;
+            // On clear glass the label follows the brightness of what is behind it, with a soft halo.
+            var (restLabel, restHalo) = glass is null
+                ? (p.Label, (Color?)null)
+                : glass.MeanLuminance > 0.6 ? (Color.FromRgb(0x0B, 0x0B, 0x10), Colors.White) : (Colors.White, (Color?)Colors.Black);
+            _labelDark = BuildLabel(data, labelPoint, index, count, m, restLabel, restHalo, marker);
+            _labelLight = BuildLabel(data, labelPoint, index, count, m, p.SelectedLabel, glass is null ? null : Colors.Black,
+                marker is null ? null : WithAlpha(Colors.White, 0xD9));
             _labelLight.Opacity = 0;
             Children.Add(_labelDark);
             Children.Add(_labelLight);
@@ -720,16 +858,42 @@ public sealed class WheelView : Canvas
             return group;
         }
 
-        private static UIElement BuildAccent(Geometry geometry, Rect bounds, WheelPalette p, WheelMetrics m)
+        private static UIElement BuildLiquidRest(GlassLayer glass, double pixelScale)
+        {
+            var group = new Canvas();
+            group.Children.Add(GlassImage(glass, pixelScale));
+            return group;
+        }
+
+        private static UIElement BuildAccent(Geometry geometry, Rect bounds, WheelPalette p, WheelMetrics m, Color color)
         {
             var group = new Canvas { CacheMode = Cache(), Opacity = 0 };
-            if (p.Style == WheelStyle.Glass)
+            if (p.Style == WheelStyle.Liquid)
+            {
+                // Tinted glass: the colour sits on the glass, which still shows (and bends) what is behind it.
+                group.Children.Add(new System.Windows.Shapes.Path
+                {
+                    Data = geometry,
+                    Fill = new LinearGradientBrush(
+                        new GradientStopCollection { new(WithAlpha(Lighten(color, 0.2), 0xCC), 0), new(WithAlpha(color, 0xB8), 0.55), new(WithAlpha(color, 0xD1), 1) },
+                        new Point(0, bounds.Top), new Point(0, bounds.Bottom)) { MappingMode = BrushMappingMode.Absolute },
+                });
+                group.Children.Add(new System.Windows.Shapes.Path
+                {
+                    Data = geometry,
+                    StrokeThickness = 1.2 * m.Scale,
+                    Stroke = new LinearGradientBrush(
+                        new GradientStopCollection { new(WithAlpha(Colors.White, 0xE6), 0), new(WithAlpha(Colors.White, 0x33), 0.6), new(WithAlpha(Colors.White, 0x8C), 1) },
+                        new Point(0, bounds.Top), new Point(0, bounds.Bottom)) { MappingMode = BrushMappingMode.Absolute },
+                });
+            }
+            else if (p.Style == WheelStyle.Glass)
             {
                 group.Children.Add(new System.Windows.Shapes.Path
                 {
                     Data = geometry,
                     Fill = new LinearGradientBrush(
-                        new GradientStopCollection { new(WithAlpha(Lighten(p.Accent, 0.28), 0xF2), 0), new(WithAlpha(p.Accent, 0xE6), 0.6), new(WithAlpha(p.Accent, 0xF2), 1) },
+                        new GradientStopCollection { new(WithAlpha(Lighten(color, 0.28), 0xF2), 0), new(WithAlpha(color, 0xE6), 0.6), new(WithAlpha(color, 0xF2), 1) },
                         new Point(0, bounds.Top), new Point(0, bounds.Bottom)) { MappingMode = BrushMappingMode.Absolute },
                 });
                 // Glossy highlight on the upper part of the selected pane.
@@ -744,14 +908,16 @@ public sealed class WheelView : Canvas
             }
             else
             {
-                group.Children.Add(new System.Windows.Shapes.Path { Data = geometry, Fill = new SolidColorBrush(p.Accent) });
+                group.Children.Add(new System.Windows.Shapes.Path { Data = geometry, Fill = new SolidColorBrush(color) });
                 group.Children.Add(new System.Windows.Shapes.Path { Data = geometry, Stroke = new SolidColorBrush(WithAlpha(Colors.White, 0x40)), StrokeThickness = 1 });
             }
 
             return group;
         }
 
-        private static UIElement BuildLabel(WheelSlice data, Point at, int index, int count, WheelMetrics m, Color color)
+        /// <param name="halo">Soft glow around the text (liquid glass, where the background can be anything).</param>
+        /// <param name="marker">Colour of the short bar under a format label, if any.</param>
+        private static UIElement BuildLabel(WheelSlice data, Point at, int index, int count, WheelMetrics m, Color color, Color? halo, Color? marker)
         {
             var brush = new SolidColorBrush(color);
             brush.Freeze();
@@ -796,6 +962,29 @@ public sealed class WheelView : Canvas
                     LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
                 });
                 content = panel;
+            }
+
+            if (marker is { } markerColor)
+            {
+                content.HorizontalAlignment = HorizontalAlignment.Center;
+                var stack = new StackPanel();
+                stack.Children.Add(content);
+                stack.Children.Add(new Border
+                {
+                    Width = 14 * m.Scale,
+                    Height = 3 * m.Scale,
+                    CornerRadius = new CornerRadius(1.5 * m.Scale),
+                    Background = new SolidColorBrush(markerColor),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Margin = new Thickness(0, 2 * m.Scale, 0, 0),
+                });
+                content = stack;
+            }
+
+            if (halo is { } haloColor)
+            {
+                content.Effect = new DropShadowEffect { Color = haloColor, ShadowDepth = 0, BlurRadius = 10 * m.Scale, Opacity = 0.9, RenderingBias = RenderingBias.Quality };
+                content.CacheMode = Cache();
             }
 
             content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

@@ -6,15 +6,36 @@ using Ciranda.Interop.Display;
 namespace Ciranda.App.Wheel;
 
 /// <summary>
-/// Frosted-glass backdrop for the "Vidro" style: grabs the screen area behind the wheel before it is shown,
-/// downsamples it 4×, blurs it (3 box passes ≈ gaussian) and boosts saturation (iOS-like vibrancy).
+/// The screen area behind the wheel, grabbed just before it is shown. The frosted style downsamples it 4×,
+/// blurs it (3 box passes ≈ gaussian) and boosts saturation (iOS-like vibrancy); the liquid style uses it as is.
 /// The wheel never moves while open, so one snapshot is exact; total cost is a few milliseconds.
 /// </summary>
 public static class BackdropCapture
 {
     private const int Downsample = 4;
 
-    public static BitmapSource? Capture(PixelRect rect)
+    /// <summary>Frosted backdrop for the "Vidro fosco" style (downsampled, blurred, more saturated).</summary>
+    public static BitmapSource? Capture(PixelRect rect) => Grab(rect, Frost);
+
+    /// <summary>
+    /// The screen behind the wheel at full resolution and untouched, for the "Vidro líquido" style
+    /// (<see cref="LiquidGlass"/> does the optics).
+    /// </summary>
+    public static BitmapSource? CaptureSharp(PixelRect rect) => Grab(rect, (bits, w, h) =>
+    {
+        var pixels = new byte[w * h * 4];
+        Marshal.Copy(bits, pixels, 0, pixels.Length);
+        for (int i = 3; i < pixels.Length; i += 4)
+        {
+            pixels[i] = 255;
+        }
+
+        var bitmap = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, pixels, w * 4);
+        bitmap.Freeze();
+        return bitmap;
+    });
+
+    private static BitmapSource? Grab(PixelRect rect, Func<IntPtr, int, int, BitmapSource> process)
     {
         int w = rect.Width;
         int h = rect.Height;
@@ -42,70 +63,7 @@ public static class BackdropCapture
                 return null;
             }
 
-            int sw = Math.Max(1, w / Downsample);
-            int sh = Math.Max(1, h / Downsample);
-            var small = new float[sw * sh * 3];
-            unsafe
-            {
-                byte* src = (byte*)bits;
-                for (int y = 0; y < sh; y++)
-                {
-                    for (int x = 0; x < sw; x++)
-                    {
-                        float b = 0, g = 0, r = 0;
-                        int count = 0;
-                        for (int dy = 0; dy < Downsample; dy++)
-                        {
-                            int yy = (y * Downsample) + dy;
-                            if (yy >= h)
-                            {
-                                break;
-                            }
-
-                            byte* row = src + (yy * w * 4);
-                            for (int dx = 0; dx < Downsample; dx++)
-                            {
-                                int xx = (x * Downsample) + dx;
-                                if (xx >= w)
-                                {
-                                    break;
-                                }
-
-                                b += row[xx * 4];
-                                g += row[(xx * 4) + 1];
-                                r += row[(xx * 4) + 2];
-                                count++;
-                            }
-                        }
-
-                        int i = ((y * sw) + x) * 3;
-                        small[i] = b / count;
-                        small[i + 1] = g / count;
-                        small[i + 2] = r / count;
-                    }
-                }
-            }
-
-            for (int pass = 0; pass < 3; pass++)
-            {
-                BoxBlur(small, sw, sh, radius: 3);
-            }
-
-            var output = new byte[sw * sh * 4];
-            for (int p = 0, o = 0; p < small.Length; p += 3, o += 4)
-            {
-                float b = small[p], g = small[p + 1], r = small[p + 2];
-                float luma = (0.114f * b) + (0.587f * g) + (0.299f * r);
-                const float saturation = 1.45f;
-                output[o] = Clamp(luma + ((b - luma) * saturation));
-                output[o + 1] = Clamp(luma + ((g - luma) * saturation));
-                output[o + 2] = Clamp(luma + ((r - luma) * saturation));
-                output[o + 3] = 255;
-            }
-
-            var bitmap = BitmapSource.Create(sw, sh, 96, 96, PixelFormats.Bgra32, null, output, sw * 4);
-            bitmap.Freeze();
-            return bitmap;
+            return process(bits, w, h);
         }
         finally
         {
@@ -114,6 +72,74 @@ public static class BackdropCapture
             DeleteDC(memory);
             ReleaseDC(IntPtr.Zero, screen);
         }
+    }
+
+    private static BitmapSource Frost(IntPtr bits, int w, int h)
+    {
+        int sw = Math.Max(1, w / Downsample);
+        int sh = Math.Max(1, h / Downsample);
+        var small = new float[sw * sh * 3];
+        unsafe
+        {
+            byte* src = (byte*)bits;
+            for (int y = 0; y < sh; y++)
+            {
+                for (int x = 0; x < sw; x++)
+                {
+                    float b = 0, g = 0, r = 0;
+                    int count = 0;
+                    for (int dy = 0; dy < Downsample; dy++)
+                    {
+                        int yy = (y * Downsample) + dy;
+                        if (yy >= h)
+                        {
+                            break;
+                        }
+
+                        byte* row = src + (yy * w * 4);
+                        for (int dx = 0; dx < Downsample; dx++)
+                        {
+                            int xx = (x * Downsample) + dx;
+                            if (xx >= w)
+                            {
+                                break;
+                            }
+
+                            b += row[xx * 4];
+                            g += row[(xx * 4) + 1];
+                            r += row[(xx * 4) + 2];
+                            count++;
+                        }
+                    }
+
+                    int i = ((y * sw) + x) * 3;
+                    small[i] = b / count;
+                    small[i + 1] = g / count;
+                    small[i + 2] = r / count;
+                }
+            }
+        }
+
+        for (int pass = 0; pass < 3; pass++)
+        {
+            BoxBlur(small, sw, sh, radius: 3);
+        }
+
+        var output = new byte[sw * sh * 4];
+        for (int p = 0, o = 0; p < small.Length; p += 3, o += 4)
+        {
+            float b = small[p], g = small[p + 1], r = small[p + 2];
+            float luma = (0.114f * b) + (0.587f * g) + (0.299f * r);
+            const float saturation = 1.45f;
+            output[o] = Clamp(luma + ((b - luma) * saturation));
+            output[o + 1] = Clamp(luma + ((g - luma) * saturation));
+            output[o + 2] = Clamp(luma + ((r - luma) * saturation));
+            output[o + 3] = 255;
+        }
+
+        var bitmap = BitmapSource.Create(sw, sh, 96, 96, PixelFormats.Bgra32, null, output, sw * 4);
+        bitmap.Freeze();
+        return bitmap;
     }
 
     private static byte Clamp(float v) => (byte)Math.Clamp((int)(v + 0.5f), 0, 255);

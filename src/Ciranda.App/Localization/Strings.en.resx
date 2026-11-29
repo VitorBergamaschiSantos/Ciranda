@@ -340,9 +340,10 @@
   <data name="Settings_Pause" xml:space="preserve"><value>Pause shortcuts</value></data>
   <data name="Settings_PauseHint" xml:space="preserve"><value>Turns the wheels off until you turn them back on (also from the tray).</value></data>
   <data name="Settings_WheelStyle" xml:space="preserve"><value>Wheel style</value></data>
-  <data name="Settings_WheelStyleHint" xml:space="preserve"><value>Neumorphic: soft relief. Glass: translucent, with a glossy highlight and a blurred backdrop.</value></data>
+  <data name="Settings_WheelStyleHint" xml:space="preserve"><value>Neumorphic: soft relief. Frosted glass: translucent, with a blurred backdrop. Liquid glass: clear, shows what is behind it and bends it at the edges.</value></data>
   <data name="Settings_StyleNeumorphic" xml:space="preserve"><value>Neumorphic</value></data>
-  <data name="Settings_StyleGlass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Settings_StyleGlass" xml:space="preserve"><value>Frosted glass</value></data>
+  <data name="Settings_StyleLiquid" xml:space="preserve"><value>Liquid glass</value></data>
   <data name="Settings_WheelSize" xml:space="preserve"><value>Wheel size</value></data>
   <data name="Settings_SizeSmall" xml:space="preserve"><value>Small</value></data>
   <data name="Settings_SizeMedium" xml:space="preserve"><value>Medium</value></data>
@@ -355,6 +356,8 @@
   <data name="Settings_Accent" xml:space="preserve"><value>Accent color</value></data>
   <data name="Settings_AccentSystem" xml:space="preserve"><value>Use the Windows color</value></data>
   <data name="Settings_AccentSystemHint" xml:space="preserve"><value>The selected slice and primary buttons use this color.</value></data>
+  <data name="Settings_FormatColors" xml:space="preserve"><value>Colors per format</value></data>
+  <data name="Settings_FormatColorsHint" xml:space="preserve"><value>On the Convert wheel each format has its own color (DOCX blue, XLSX green, PPTX orange, PDF red…). Off: they all use the accent color.</value></data>
   <data name="Settings_AccentCustom" xml:space="preserve"><value>Custom color</value></data>
   <data name="Settings_OutputLocation" xml:space="preserve"><value>Where to save</value></data>
   <data name="Settings_OutputLocationHint" xml:space="preserve"><value>The original is never changed (except by “Move”).</value></data>

@@ -93,6 +93,7 @@ internal sealed class Harness
             ("alt-float-to-shelf", FloatToShelf),
             ("global-hotkey-explorer-selection", GlobalHotkeyExplorer),
             ("open-in-ciranda-command-line", OpenCommandLine),
+            ("wheel-transparent-around-disk", WheelTransparentAroundDisk),
             ("second-launch-shows-settings", SecondLaunchSettings),
         };
         string? only = ArgValue("--only");
@@ -407,6 +408,47 @@ internal sealed class Harness
         var cancel = await WaitFor("cancel", 3000);
         Expect(cancel.GetProperty("reason").GetString() == "escape", "Esc closes it");
         return "second launch → focused wheel → Esc";
+    }
+
+    /// <summary>
+    /// Only the wheel is drawn: just outside the disk the wheel window must let the harness window's flat
+    /// background show (a theme once painted the whole window, a grey square behind the wheel).
+    /// </summary>
+    private async Task<string> WheelTransparentAroundDisk()
+    {
+        string png = Fixture("sample.png", "transparencia.png");
+        var at = _window.DropPoint;
+        await MoveTo(at.X, at.Y);
+        string exe = ArgValue("--ciranda") ?? FindCiranda();
+        using (var second = Process.Start(new ProcessStartInfo(exe) { ArgumentList = { "--open", png }, UseShellExecute = false }))
+        {
+            second!.WaitForExit(10000);
+        }
+
+        var wheel = await WaitFor("wheel-shown", 5000);
+        await Task.Delay(600); // entry animation
+        int cx = wheel.GetProperty("centerX").GetInt32();
+        int cy = wheel.GetProperty("centerY").GetInt32();
+        // Diagonally beyond the disk and its shadow, but still inside the wheel window.
+        int offset = (int)Math.Round(wheel.GetProperty("outerRadius").GetDouble() * 1.3);
+        var seen = new List<string>();
+        try
+        {
+            foreach (var (dx, dy) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) })
+            {
+                var (r, g, b) = Native.ScreenPixel(cx + (dx * offset), cy + (dy * offset));
+                seen.Add($"{r:X2}{g:X2}{b:X2}");
+                Expect(Math.Abs(r - 0xF4) <= 10 && Math.Abs(g - 0xF5) <= 10 && Math.Abs(b - 0xF7) <= 10,
+                    $"at ({dx * offset}, {dy * offset}) from the centre the screen is #{r:X2}{g:X2}{b:X2}, not the harness background #F4F5F7: the wheel window paints outside the wheel");
+            }
+        }
+        finally
+        {
+            KeyPress(0x1B);
+            await WaitFor("cancel", 3000);
+        }
+
+        return $"corners around the wheel show the background ({string.Join(" ", seen)})";
     }
 
     /// <summary>Opening Ciranda again brings the Settings forward.</summary>
@@ -910,6 +952,30 @@ internal static class Native
         Find((cls, title) => cls == "CabinetWClass" && title.StartsWith(folderName, StringComparison.OrdinalIgnoreCase));
 
     public static IntPtr FindWindowByTitle(string title) => Find((_, t) => t == title);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetDC(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+
+    [DllImport("gdi32.dll")]
+    private static extern uint GetPixel(IntPtr dc, int x, int y);
+
+    /// <summary>One pixel of the composed screen (physical coordinates).</summary>
+    public static (int R, int G, int B) ScreenPixel(int x, int y)
+    {
+        IntPtr dc = GetDC(IntPtr.Zero);
+        try
+        {
+            uint c = GetPixel(dc, x, y);
+            return ((int)(c & 0xFF), (int)((c >> 8) & 0xFF), (int)((c >> 16) & 0xFF));
+        }
+        finally
+        {
+            ReleaseDC(IntPtr.Zero, dc);
+        }
+    }
 
     public static void Foreground(IntPtr hwnd) => SetForegroundWindow(hwnd);
 

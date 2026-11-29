@@ -47,10 +47,10 @@ public static class WheelPreview
     }
 
     /// <summary>One wheel (Convert, a photo) for the Appearance settings page.</summary>
-    public static BitmapSource RenderOne(WheelStyle style, bool dark, Color accent, WheelSize size)
+    public static BitmapSource RenderOne(WheelStyle style, bool dark, Color accent, WheelSize size, bool formatColors = true)
     {
         var model = WheelBuilder.Build(WheelKind.Convert, [FileClassifier.Classify("foto.jpg", false)], new AllAvailable());
-        return RenderBitmap(model, WheelMetrics.For(size), WheelPalette.For(style, dark, accent), 1);
+        return RenderBitmap(model, WheelMetrics.For(size), WheelPalette.For(style, dark, accent) with { FormatColors = formatColors }, 1);
     }
 
     private static void Render(WheelModel model, WheelMetrics metrics, WheelPalette palette, int selected, string file)
@@ -65,12 +65,16 @@ public static class WheelPreview
     private static BitmapSource RenderBitmap(WheelModel model, WheelMetrics metrics, WheelPalette palette, int selected)
     {
         const double scale = 1.5;
-        var wallpaper = Wallpaper(metrics.WindowWidth, metrics.WindowHeight, palette.Dark);
+        var wallpaper = Wallpaper(metrics.WindowWidth, metrics.WindowHeight, palette.Dark, scale);
         BitmapSource? backdrop = null;
         if (palette.Style == WheelStyle.Glass)
         {
             var blurred = new Image { Source = wallpaper, Width = metrics.WindowWidth, Height = metrics.WindowHeight, Effect = new BlurEffect { Radius = 28 } };
             backdrop = Snapshot(blurred, metrics.WindowWidth, metrics.WindowHeight, 0.5);
+        }
+        else if (palette.Style == WheelStyle.Liquid)
+        {
+            backdrop = wallpaper; // sharp, at the same pixel scale as the snapshot
         }
 
         var view = new WheelView();
@@ -97,8 +101,8 @@ public static class WheelPreview
         return rtb;
     }
 
-    /// <summary>A busy, colourful background so the glass style has something to refract.</summary>
-    private static BitmapSource Wallpaper(double w, double h, bool dark)
+    /// <summary>A busy, colourful background with some text, so the glass styles have something to blur and refract.</summary>
+    private static BitmapSource Wallpaper(double w, double h, bool dark, double scale)
     {
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
@@ -115,9 +119,17 @@ public static class WheelPreview
 
             dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)), null, new Rect(w * 0.08, h * 0.62, w * 0.5, 14));
             dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(180, 20, 20, 30)), null, new Rect(w * 0.1, h * 0.18, w * 0.6, 8));
+            var typeface = new Typeface(WheelView.TextFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            var ink = new SolidColorBrush(dark ? Color.FromArgb(200, 235, 235, 245) : Color.FromArgb(210, 20, 20, 30));
+            for (int line = 0; line < 14; line++)
+            {
+                var text = new FormattedText("Relatório final.pdf   Férias 2024   Planilha de custos.xlsx", System.Globalization.CultureInfo.InvariantCulture,
+                    FlowDirection.LeftToRight, typeface, 11, ink, scale);
+                dc.DrawText(text, new Point(6 - ((line % 3) * 40), 8 + (line * 26)));
+            }
         }
 
-        var rtb = new RenderTargetBitmap((int)w, (int)h, 96, 96, PixelFormats.Pbgra32);
+        var rtb = new RenderTargetBitmap((int)Math.Round(w * scale), (int)Math.Round(h * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         rtb.Render(visual);
         rtb.Freeze();
         return rtb;

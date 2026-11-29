@@ -349,7 +349,8 @@ public sealed class AppearancePage : SettingsPage
         var s = c.Settings;
         Column.Children.Add(_preview);
         Card(SymbolRegular.CircleHalfFill24, "Settings_WheelStyle", "Settings_WheelStyleHint",
-            Combo<WheelStyle>([(WheelStyle.Neumorphic, T("Settings_StyleNeumorphic")), (WheelStyle.Glass, T("Settings_StyleGlass"))], s.Current.Appearance.WheelStyle, v =>
+            Combo<WheelStyle>([(WheelStyle.Neumorphic, T("Settings_StyleNeumorphic")), (WheelStyle.Glass, T("Settings_StyleGlass")), (WheelStyle.Liquid, T("Settings_StyleLiquid"))],
+                s.Current.Appearance.WheelStyle, v =>
             {
                 s.Update(x => x.Appearance.WheelStyle = v);
                 RefreshPreview();
@@ -378,6 +379,11 @@ public sealed class AppearancePage : SettingsPage
             RefreshPreview();
         });
         Card(SymbolRegular.ColorBackground24, "Settings_AccentCustom", null, swatches);
+        Card(SymbolRegular.PaintBucket24, "Settings_FormatColors", "Settings_FormatColorsHint", Switch(s.Current.Appearance.FormatColors, on =>
+        {
+            s.Update(x => x.Appearance.FormatColors = on);
+            RefreshPreview();
+        }));
         RefreshPreview();
     }
 
@@ -385,7 +391,7 @@ public sealed class AppearancePage : SettingsPage
     {
         var a = _settings.Current.Appearance;
         var accent = a.AccentColor is { } hex && ColorConverter.ConvertFromString(hex) is Color c ? c : Wpf.Ui.Appearance.ApplicationAccentColorManager.GetColorizationColor();
-        _preview.Source = Wheel.WheelPreview.RenderOne(a.WheelStyle, Wheel.WheelPalette.IsDark(_settings.Current.General.Theme), accent, a.WheelSize);
+        _preview.Source = Wheel.WheelPreview.RenderOne(a.WheelStyle, Wheel.WheelPalette.IsDark(_settings.Current.General.Theme), accent, a.WheelSize, a.FormatColors);
     }
 }
 

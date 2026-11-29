@@ -17,6 +17,12 @@ public sealed class WheelWindow : Window
     private (int X, int Y) _desiredTopLeft;
     private (int W, int H) _desiredSize;
 
+    static WheelWindow()
+    {
+        // Only the wheel may be visible: nothing (a theme manager included) can give the overlay a background.
+        BackgroundProperty.OverrideMetadata(typeof(WheelWindow), new FrameworkPropertyMetadata(Brushes.Transparent, null, (_, _) => Brushes.Transparent));
+    }
+
     public WheelWindow()
     {
         WindowStyle = WindowStyle.None;

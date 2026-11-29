@@ -31,6 +31,13 @@ release; record date, build and result next to each item.
 - [ ] Light and dark Windows theme (switch while Ciranda runs).
 - [ ] "Show animations in Windows" off → only short fades.
 - [ ] Custom accent colour from Settings applies to the selected slice and the waveform.
+- [ ] Every style (Neumórfico, Vidro fosco, Vidro líquido), light and dark: only the wheel and the caption
+      capsule are visible — no square or rectangle around it — over Explorer, the desktop and a browser.
+- [ ] Vidro líquido over a photo, over text and over a white page: the background is sharp through the glass and
+      bends at the rims; slice labels stay readable (dark on bright backgrounds, light on dark ones).
+- [ ] Convert wheel: each format lights up in its own colour (DOCX blue, XLSX green, PPTX orange, PDF red);
+      turning "Cores por formato" off brings back the accent colour.
+- [ ] 125 % / 150 % / 175 % scaling with Vidro líquido: no seams or offsets between the glass and the screen.
 
 ## Permissions
 - [ ] Run Ciranda as administrator → warning dialog; "Restart without elevation" relaunches unelevated.

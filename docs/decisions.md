@@ -244,3 +244,36 @@ The app publishes for win-arm64 (Magick.NET, SkiaSharp/PDFium and WebView2 ship 
 builds an arm64 installer, but it was not run on ARM hardware. The bundled FFmpeg/Pandoc/qpdf are x64 builds:
 Windows 11 on ARM runs them through emulation; Windows 10 on ARM cannot, so the arm64 installer requires
 Windows 11 (build 22000).
+
+## D42 — The wheel window is never Application.MainWindow
+WPF makes the first window created `Application.MainWindow`, and WPF-UI's `ApplicationThemeManager.Apply` paints
+the theme background (and backdrop) onto `MainWindow`. The first window was the prewarmed, transparent wheel
+overlay, so after the theme was applied at startup the wheel sat inside an opaque #202020 square. A window
+that is never shown is now created first and assigned as `MainWindow`, and `WheelWindow` coerces its
+`Background` to transparent whatever anyone sets. A unit test applies WPF-UI's background to a wheel window, and
+the DragHarness scenario `wheel-transparent-around-disk` reads screen pixels just outside the disk and expects
+the harness window's flat colour there. The bug was invisible to the offscreen renders and to the earlier
+harness scenarios (they check behaviour, not pixels) and appeared in M8, when the theme started being applied.
+
+## D43 — "Vidro líquido": clear glass with refraction, computed on the CPU
+A third wheel style imitates the clear "liquid glass" of recent iOS: what is behind the wheel stays sharp and
+visible, and only the rounded rims bend it. Just before the wheel appears the screen area behind it is copied
+(as the frosted style already did), and each piece of glass — the plate, every slice and the centre lens — is
+rendered from those pixels: a signed distance field gives each pixel its depth and normal; inside the rim the
+background is reproduced exactly, across the rim it is sampled further in along the normal (with a little
+chromatic dispersion), and the rim gets a highlight from the top left. Slices refract the plate (glass over
+glass), the centre magnifies 1.18×. WPF pixel shaders would need the HLSL compiler at build time; the CPU path
+runs once per opening on a few hundred thousand pixels in parallel (a few milliseconds) and the result is an
+ordinary bitmap, so the frame loop is unchanged. Slice distances are exact (sector shrunk by the fillet radius,
+then grown back), and a test checks them against the drawn slice geometry. Legibility over arbitrary
+backgrounds: slice labels pick dark or light text from the brightness behind them, with a soft halo, and the
+slices carry a slightly stronger tint than the plate.
+
+## D44 — Colours per target format
+On the Convert wheel each target format has its own colour (`FormatColors`): the slice lights up in it and a
+short bar of it sits under the label at rest. Word blue, Excel green, PowerPoint orange and PDF red are the
+familiar ones; the rest were picked by a small search so that, in every category's wheel, any two colours differ
+by CIEDE2000 ≥ 10 (≥ 15 between neighbours) and white text on each has ≥ 4.5:1 contrast — both checked by a
+test. Tools and actions keep the accent colour. Settings → Aparência → "Cores por formato" turns it off.
+The caption under the wheel now sits in a capsule, because without the old square it floated over whatever
+was underneath.

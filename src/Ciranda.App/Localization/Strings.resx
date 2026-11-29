@@ -341,9 +341,10 @@
   <data name="Settings_Pause" xml:space="preserve"><value>Pausar atalhos</value></data>
   <data name="Settings_PauseHint" xml:space="preserve"><value>Desliga as rodas até você ligar de novo (também pela bandeja).</value></data>
   <data name="Settings_WheelStyle" xml:space="preserve"><value>Estilo da roda</value></data>
-  <data name="Settings_WheelStyleHint" xml:space="preserve"><value>Neumórfico: relevo suave. Vidro: translúcido, com brilho e desfoque do fundo.</value></data>
+  <data name="Settings_WheelStyleHint" xml:space="preserve"><value>Neumórfico: relevo suave. Vidro fosco: translúcido, com o fundo desfocado. Vidro líquido: transparente, mostra o que está atrás e curva a imagem nas bordas.</value></data>
   <data name="Settings_StyleNeumorphic" xml:space="preserve"><value>Neumórfico</value></data>
-  <data name="Settings_StyleGlass" xml:space="preserve"><value>Vidro</value></data>
+  <data name="Settings_StyleGlass" xml:space="preserve"><value>Vidro fosco</value></data>
+  <data name="Settings_StyleLiquid" xml:space="preserve"><value>Vidro líquido</value></data>
   <data name="Settings_WheelSize" xml:space="preserve"><value>Tamanho da roda</value></data>
   <data name="Settings_SizeSmall" xml:space="preserve"><value>Pequena</value></data>
   <data name="Settings_SizeMedium" xml:space="preserve"><value>Média</value></data>
@@ -356,6 +357,8 @@
   <data name="Settings_Accent" xml:space="preserve"><value>Cor de destaque</value></data>
   <data name="Settings_AccentSystem" xml:space="preserve"><value>Usar a cor do Windows</value></data>
   <data name="Settings_AccentSystemHint" xml:space="preserve"><value>A fatia escolhida e os botões principais usam esta cor.</value></data>
+  <data name="Settings_FormatColors" xml:space="preserve"><value>Cores por formato</value></data>
+  <data name="Settings_FormatColorsHint" xml:space="preserve"><value>Na roda Converter, cada formato tem a sua cor (DOCX azul, XLSX verde, PPTX laranja, PDF vermelho…). Desligado, todas usam a cor de destaque.</value></data>
   <data name="Settings_AccentCustom" xml:space="preserve"><value>Cor personalizada</value></data>
   <data name="Settings_OutputLocation" xml:space="preserve"><value>Onde salvar</value></data>
   <data name="Settings_OutputLocationHint" xml:space="preserve"><value>O original nunca é alterado (exceto em “Mover”).</value></data>

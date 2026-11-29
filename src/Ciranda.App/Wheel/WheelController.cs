@@ -445,7 +445,7 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
         var metrics = WheelMetrics.For(_settings.Current.Appearance.WheelSize);
         _window!.Place(_tapPoint, metrics, clickThrough: !_focus);
         var palette = CurrentPalette();
-        var backdrop = palette.Style == WheelStyle.Glass ? BackdropCapture.Capture(_window.BoundsPx) : null;
+        var backdrop = CaptureBackdrop(palette.Style, _window.BoundsPx);
         _window.View.Open(model, metrics, palette, backdrop, AnimationsEnabled());
         _window.Show();
         StartRendering();
@@ -547,7 +547,7 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
                 var window = _window!;
                 window.Place(position, metrics, clickThrough: true);
                 var palette = WheelPalette.For(style, dark, AccentColor());
-                var backdrop = style == WheelStyle.Glass ? BackdropCapture.Capture(window.BoundsPx) : null;
+                var backdrop = CaptureBackdrop(style, window.BoundsPx);
                 window.View.Open(convert, metrics, palette, backdrop, animate: true);
                 window.Show();
                 await Task.Delay(350);
@@ -594,8 +594,19 @@ public sealed class WheelController : IDropCatcherSink, IDisposable
     private WheelPalette CurrentPalette()
     {
         var appearance = _settings.Current.Appearance;
-        return WheelPalette.For(appearance.WheelStyle, WheelPalette.IsDark(_settings.Current.General.Theme), AccentColor());
+        return WheelPalette.For(appearance.WheelStyle, WheelPalette.IsDark(_settings.Current.General.Theme), AccentColor()) with
+        {
+            FormatColors = appearance.FormatColors,
+        };
     }
+
+    /// <summary>The screen behind the wheel (before it is shown): blurred for frosted glass, sharp for liquid glass.</summary>
+    private static System.Windows.Media.Imaging.BitmapSource? CaptureBackdrop(WheelStyle style, PixelRect bounds) => style switch
+    {
+        WheelStyle.Glass => BackdropCapture.Capture(bounds),
+        WheelStyle.Liquid => BackdropCapture.CaptureSharp(bounds),
+        _ => null,
+    };
 
     private bool AnimationsEnabled() => _settings.Current.Appearance.Animations switch
     {

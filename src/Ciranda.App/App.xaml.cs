@@ -36,6 +36,11 @@ public partial class App : Application
             return;
         }
 
+        // WPF makes the first window created Application.MainWindow, and WPF-UI's theme manager paints the
+        // theme background onto MainWindow. That first window used to be the transparent wheel overlay, which
+        // then showed an opaque grey square around the wheel. A window that is never shown takes the role.
+        MainWindow = new Window { Title = "Ciranda", ShowInTaskbar = false, ShowActivated = false };
+
         try
         {
             _host = AppHost.Build();

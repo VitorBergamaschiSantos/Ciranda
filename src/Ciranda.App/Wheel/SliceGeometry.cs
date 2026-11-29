@@ -27,13 +27,7 @@ public static class SliceGeometry
         double a0 = CenterAngle(index, count) - step / 2;
         double a1 = a0 + step;
         double h = gap / 2;
-
-        // Shrink the fillet until the inner and outer tangent points stay ordered (narrow slices at N=10).
-        double rc = Math.Min(cornerRadius, (outerRadius - innerRadius) / 2 - 0.5);
-        while (rc > 0.5 && !Fits(innerRadius, outerRadius, step, h, rc))
-        {
-            rc *= 0.92;
-        }
+        double rc = FilletRadius(innerRadius, outerRadius, count, gap, cornerRadius);
 
         var outerStart = OuterCorner(center, outerRadius, a0, h, rc, +1);
         var outerEnd = OuterCorner(center, outerRadius, a1, h, rc, -1);
@@ -62,6 +56,22 @@ public static class SliceGeometry
 
         geometry.Freeze();
         return geometry;
+    }
+
+    /// <summary>
+    /// The fillet radius actually used: <paramref name="cornerRadius"/>, shrunk until the inner and outer tangent
+    /// points stay ordered (narrow slices at N=10).
+    /// </summary>
+    public static double FilletRadius(double innerRadius, double outerRadius, int count, double gap, double cornerRadius)
+    {
+        double step = 2 * Math.PI / Math.Max(1, count);
+        double rc = Math.Min(cornerRadius, (outerRadius - innerRadius) / 2 - 0.5);
+        while (rc > 0.5 && !Fits(innerRadius, outerRadius, step, gap / 2, rc))
+        {
+            rc *= 0.92;
+        }
+
+        return rc;
     }
 
     /// <summary>A full ring (N = 1).</summary>

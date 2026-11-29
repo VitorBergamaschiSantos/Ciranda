@@ -50,10 +50,23 @@ public sealed record WheelPalette
 
     public required Color Caption { get; init; }
 
+    /// <summary>Capsule behind the caption, so it stays readable over any background.</summary>
+    public required Color CaptionBack { get; init; }
+
     // Glass only
     public Color GlassTint { get; init; }
 
     public Color Specular { get; init; }
+
+    /// <summary>Liquid glass: the slices are a little more tinted than the plate, so their labels read over busy screens.</summary>
+    public Color SliceTint { get; init; }
+
+    /// <summary>Convert wheel: slices use <see cref="Wheel.FormatColors"/> instead of the accent.</summary>
+    public bool FormatColors { get; init; } = true;
+
+    /// <summary>The colour a slice lights up in: its format's colour on the Convert wheel, otherwise the accent.</summary>
+    public Color SliceColor(Core.Wheel.WheelSlice slice) =>
+        FormatColors && slice.Kind == Core.Catalog.SliceKind.Format && Wheel.FormatColors.For(slice.Id) is { } color ? color : Accent;
 
     public static WheelPalette For(WheelStyle style, bool dark, Color accent) => (style, dark) switch
     {
@@ -65,7 +78,8 @@ public sealed record WheelPalette
             SliceCenter = Rgb(0xFA, 0xFA, 0xFA), SliceEdge = Rgb(0xE6, 0xE8, 0xEA), SliceStroke = Argb(0xB3, 0xFF, 0xFF, 0xFF),
             InnerLight = Argb(0xE6, 0xFF, 0xFF, 0xFF), InnerShade = Argb(0x2A, 0x6A, 0x72, 0x7E),
             Label = Rgb(0x11, 0x11, 0x11),
-            CenterFill = Colors.White, PillFill = Colors.White, PillText = Rgb(0x11, 0x11, 0x11), Caption = Rgb(0x6B, 0x6B, 0x6B),
+            CenterFill = Colors.White, PillFill = Colors.White, PillText = Rgb(0x11, 0x11, 0x11), Caption = Rgb(0x55, 0x55, 0x58),
+            CaptionBack = Argb(0xE6, 0xF2, 0xF3, 0xF4),
         },
         (WheelStyle.Neumorphic, true) => new WheelPalette
         {
@@ -75,7 +89,8 @@ public sealed record WheelPalette
             SliceCenter = Rgb(0x2C, 0x2E, 0x33), SliceEdge = Rgb(0x23, 0x24, 0x28), SliceStroke = Argb(0x14, 0xFF, 0xFF, 0xFF),
             InnerLight = Argb(0x1E, 0xFF, 0xFF, 0xFF), InnerShade = Argb(0x66, 0x00, 0x00, 0x00),
             Label = Rgb(0xF2, 0xF2, 0xF2),
-            CenterFill = Rgb(0x2A, 0x2C, 0x31), PillFill = Rgb(0x36, 0x38, 0x3E), PillText = Rgb(0xF2, 0xF2, 0xF2), Caption = Rgb(0xA6, 0xA6, 0xA8),
+            CenterFill = Rgb(0x2A, 0x2C, 0x31), PillFill = Rgb(0x36, 0x38, 0x3E), PillText = Rgb(0xF2, 0xF2, 0xF2), Caption = Rgb(0xC8, 0xC8, 0xCC),
+            CaptionBack = Argb(0xE6, 0x1F, 0x20, 0x23),
         },
         (WheelStyle.Glass, false) => new WheelPalette
         {
@@ -85,8 +100,33 @@ public sealed record WheelPalette
             SliceCenter = Argb(0x80, 0xFF, 0xFF, 0xFF), SliceEdge = Argb(0x33, 0xFF, 0xFF, 0xFF), SliceStroke = Argb(0xB3, 0xFF, 0xFF, 0xFF),
             InnerLight = Argb(0xCC, 0xFF, 0xFF, 0xFF), InnerShade = Argb(0x1A, 0x10, 0x20, 0x40),
             Label = Rgb(0x0B, 0x0B, 0x10),
-            CenterFill = Argb(0xA6, 0xFF, 0xFF, 0xFF), PillFill = Argb(0xE6, 0xFF, 0xFF, 0xFF), PillText = Rgb(0x0B, 0x0B, 0x10), Caption = Rgb(0x3A, 0x3A, 0x44),
+            CenterFill = Argb(0xA6, 0xFF, 0xFF, 0xFF), PillFill = Argb(0xE6, 0xFF, 0xFF, 0xFF), PillText = Rgb(0x0B, 0x0B, 0x10), Caption = Rgb(0x2A, 0x2A, 0x33),
+            CaptionBack = Argb(0xC8, 0xF4, 0xF7, 0xFC),
             GlassTint = Argb(0x59, 0xF4, 0xF7, 0xFC), Specular = Argb(0xD9, 0xFF, 0xFF, 0xFF),
+        },
+        (WheelStyle.Liquid, false) => new WheelPalette
+        {
+            Style = style, Dark = false, Accent = accent,
+            Disk = Colors.Transparent, DiskRim = Argb(0xE6, 0xFF, 0xFF, 0xFF),
+            ShadowOpacity = 0.16, ShadowBlur = 26, ShadowOffsetY = 8,
+            SliceCenter = Colors.Transparent, SliceEdge = Colors.Transparent, SliceStroke = Argb(0x99, 0xFF, 0xFF, 0xFF),
+            InnerLight = Colors.Transparent, InnerShade = Colors.Transparent,
+            Label = Rgb(0x0B, 0x0B, 0x10),
+            CenterFill = Colors.Transparent, PillFill = Argb(0xC8, 0xFF, 0xFF, 0xFF), PillText = Rgb(0x0B, 0x0B, 0x10), Caption = Rgb(0x16, 0x16, 0x1C),
+            CaptionBack = Argb(0xB8, 0xFF, 0xFF, 0xFF),
+            GlassTint = Argb(0x1C, 0xFF, 0xFF, 0xFF), SliceTint = Argb(0x38, 0xFF, 0xFF, 0xFF), Specular = Colors.White,
+        },
+        (WheelStyle.Liquid, true) => new WheelPalette
+        {
+            Style = style, Dark = true, Accent = accent,
+            Disk = Colors.Transparent, DiskRim = Argb(0x80, 0xFF, 0xFF, 0xFF),
+            ShadowOpacity = 0.32, ShadowBlur = 26, ShadowOffsetY = 8,
+            SliceCenter = Colors.Transparent, SliceEdge = Colors.Transparent, SliceStroke = Argb(0x59, 0xFF, 0xFF, 0xFF),
+            InnerLight = Colors.Transparent, InnerShade = Colors.Transparent,
+            Label = Rgb(0xF5, 0xF5, 0xF7),
+            CenterFill = Colors.Transparent, PillFill = Argb(0x99, 0x12, 0x12, 0x16), PillText = Rgb(0xF5, 0xF5, 0xF7), Caption = Rgb(0xEE, 0xEE, 0xF2),
+            CaptionBack = Argb(0x99, 0x12, 0x12, 0x16),
+            GlassTint = Argb(0x26, 0x00, 0x00, 0x00), SliceTint = Argb(0x40, 0x00, 0x00, 0x00), Specular = Colors.White,
         },
         _ => new WheelPalette
         {
@@ -96,7 +136,8 @@ public sealed record WheelPalette
             SliceCenter = Argb(0x2E, 0xFF, 0xFF, 0xFF), SliceEdge = Argb(0x0D, 0xFF, 0xFF, 0xFF), SliceStroke = Argb(0x40, 0xFF, 0xFF, 0xFF),
             InnerLight = Argb(0x40, 0xFF, 0xFF, 0xFF), InnerShade = Argb(0x4D, 0x00, 0x00, 0x00),
             Label = Rgb(0xF5, 0xF5, 0xF7),
-            CenterFill = Argb(0x33, 0xFF, 0xFF, 0xFF), PillFill = Argb(0x47, 0xFF, 0xFF, 0xFF), PillText = Rgb(0xF5, 0xF5, 0xF7), Caption = Rgb(0xD0, 0xD0, 0xD6),
+            CenterFill = Argb(0x33, 0xFF, 0xFF, 0xFF), PillFill = Argb(0x47, 0xFF, 0xFF, 0xFF), PillText = Rgb(0xF5, 0xF5, 0xF7), Caption = Rgb(0xE4, 0xE4, 0xEA),
+            CaptionBack = Argb(0xA6, 0x14, 0x16, 0x1C),
             GlassTint = Argb(0x80, 0x12, 0x14, 0x1A), Specular = Argb(0x8C, 0xFF, 0xFF, 0xFF),
         },
     };

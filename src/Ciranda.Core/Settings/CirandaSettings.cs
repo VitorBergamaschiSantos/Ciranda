@@ -94,6 +94,9 @@ public enum WheelStyle
 
     /// <summary>Translucent frosted glass with specular highlights (Frutiger Aero / modern mobile look).</summary>
     Glass,
+
+    /// <summary>Clear "liquid" glass: the screen behind stays sharp and bends at the rims (refraction), like recent iOS.</summary>
+    Liquid,
 }
 
 public enum NotificationMode
@@ -121,6 +124,9 @@ public sealed class AppearanceSettings
     public WheelSize WheelSize { get; set; } = WheelSize.Medium;
 
     public WheelStyle WheelStyle { get; set; } = WheelStyle.Neumorphic;
+
+    /// <summary>Convert wheel: each target format has its own colour (DOCX blue, XLSX green…) instead of the accent.</summary>
+    public bool FormatColors { get; set; } = true;
 
     public AnimationPreference Animations { get; set; } = AnimationPreference.System;
 }
